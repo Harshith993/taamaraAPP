@@ -167,7 +167,7 @@ describe("monthly P&L", () => {
     expect(() => monthsBetween("2020-01", "2026-01")).toThrow(/at most/);
   });
 
-  it("puts a booking in the month of its first day, and cash by payment date", async () => {
+  it("puts an event in the month of its first day, and cash by payment date", async () => {
     const office = await submitExpense(testDb, owner, { categoryId: tea, description: "Office tea", amount: 300, spentOn: "2025-02-03", paidVia: "COMPANY", receiptFileId: await makeReceipt(owner.userId) });
     await decideApproval(testDb, owner2, (await testDb.approvalRequest.findFirstOrThrow({ where: { entityId: office.id } })).id, "APPROVE", undefined);
     const p = await monthlyPnl(testDb, accountant, { from: "2025-01", to: "2025-03" });
@@ -181,7 +181,7 @@ describe("monthly P&L", () => {
     await expect(monthlyPnl(testDb, manager, { from: "2025-01", to: "2025-03" })).rejects.toThrow(/Only hosts and the accountant/);
   });
 
-  it("exports to Excel with a sheet per month and per booking", async () => {
+  it("exports to Excel with a sheet per month and per event", async () => {
     const { filename, buffer } = await buildExport(testDb, owner, "pnl", "2025-02-01", "2025-02-28");
     expect(filename).toBe("taamara-pnl-2025-02-01-to-2025-02-28.xlsx");
     const wb = new ExcelJS.Workbook();
@@ -189,7 +189,7 @@ describe("monthly P&L", () => {
     const months = wb.getWorksheet("Monthly P&L")!.getSheetValues().slice(2).map((r) => (r as unknown[]).slice(1));
     expect(months[0][0]).toBe("2025-02");
     expect(months[0][7]).toBe(24960);
-    const rows = wb.getWorksheet("Bookings")!.getSheetValues().slice(2).map((r) => (r as unknown[]).slice(1));
+    const rows = wb.getWorksheet("Events")!.getSheetValues().slice(2).map((r) => (r as unknown[]).slice(1));
     expect(rows.some((r) => String(r[1]).includes("ST Sangeet"))).toBe(true);
   });
 });

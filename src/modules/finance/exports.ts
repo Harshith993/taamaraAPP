@@ -23,7 +23,7 @@ import { monthlyPnl } from "./pnl";
 
 export const EXPORT_KINDS = ["pnl", "sales", "purchases", "payments", "expenses", "crew-pay", "advances"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
-export const EXPORT_LABELS: Record<ExportKind, string> = { pnl: "Monthly profit and loss", sales: "Sales register (client GST invoices)", purchases: "Purchase register (vendor invoices)", payments: "Payments in and out", expenses: "Expenses", "crew-pay": "Crew pay by booking", advances: "Cash advances" };
+export const EXPORT_LABELS: Record<ExportKind, string> = { pnl: "Monthly profit and loss", sales: "Sales register (client GST invoices)", purchases: "Purchase register (vendor invoices)", payments: "Payments in and out", expenses: "Expenses", "crew-pay": "Crew pay by event", advances: "Cash advances" };
 
 const ymd = /^\d{4}-\d{2}-\d{2}$/;
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
@@ -53,12 +53,12 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
     const pnl = await monthlyPnl(db, actor, { from: from.slice(0, 7), to: to.slice(0, 7) });
     const ws = sheet(wb, "Monthly P&L", [
       { header: "Month", key: "month", width: 10 },
-      { header: "Bookings", key: "bookings", width: 9 },
+      { header: "Events", key: "bookings", width: 9 },
       { header: "Settled", key: "settled", width: 8 },
       { header: "Billed (before GST)", key: "billed", width: 15, money: true },
       { header: "Vendor costs", key: "vendorCost", width: 14, money: true },
       { header: "Crew pay", key: "crewCost", width: 12, money: true },
-      { header: "Booking expenses", key: "expenseCost", width: 13, money: true },
+      { header: "Event expenses", key: "expenseCost", width: 13, money: true },
       { header: "Margin before tax", key: "margin", width: 15, money: true },
       { header: "Office expenses", key: "officeCost", width: 13, money: true },
       { header: "After office costs", key: "afterOffice", width: 15, money: true },
@@ -68,9 +68,9 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
     ]);
     for (const m of pnl.months) ws.addRow(m);
     ws.addRow(pnl.total).font = { bold: true };
-    const bs = sheet(wb, "Bookings", [
+    const bs = sheet(wb, "Events", [
       { header: "Month", key: "month", width: 10 },
-      { header: "Booking", key: "booking", width: 34 },
+      { header: "Event", key: "booking", width: 34 },
       { header: "Status", key: "status", width: 11 },
       { header: "Billed (before GST)", key: "billed", width: 15, money: true },
       { header: "GST billed", key: "gst", width: 12, money: true },
@@ -98,7 +98,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
       { header: "IGST", key: "igst", width: 12, money: true },
       { header: "Total", key: "total", width: 14, money: true },
       { header: "Status", key: "status", width: 11 },
-      { header: "Booking", key: "booking", width: 28 },
+      { header: "Event", key: "booking", width: 28 },
       { header: "Cancelled because", key: "reason", width: 28 },
     ]);
     const list = await db.clientInvoice.findMany({
@@ -125,7 +125,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
       { header: "Total", key: "total", width: 14, money: true },
       { header: "Status", key: "status", width: 12 },
       { header: "Work order", key: "wo", width: 14 },
-      { header: "Booking", key: "booking", width: 28 },
+      { header: "Event", key: "booking", width: 28 },
     ]);
     const list = await db.vendorInvoice.findMany({
       where: { invoiceDate: { gte: start, lte: end }, status: { not: "VOID" } },
@@ -140,7 +140,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
       { header: "In / out", key: "dir", width: 8 },
       { header: "Party", key: "party", width: 28 },
       { header: "Party type", key: "ptype", width: 10 },
-      { header: "Booking", key: "booking", width: 28 },
+      { header: "Event", key: "booking", width: 28 },
       { header: "Against", key: "against", width: 16 },
       { header: "Method", key: "method", width: 9 },
       { header: "Reference", key: "ref", width: 18 },
@@ -173,7 +173,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
   } else if (kind === "expenses") {
     const ws = sheet(wb, "Expenses", [
       { header: "Date", key: "date", width: 12 },
-      { header: "Booking", key: "booking", width: 28 },
+      { header: "Event", key: "booking", width: 28 },
       { header: "Kind", key: "kind", width: 18 },
       { header: "What", key: "what", width: 34 },
       { header: "Recorded by", key: "who", width: 18 },
@@ -190,7 +190,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
     const ws = sheet(wb, "Cash advances", [
       { header: "Given on", key: "givenOn", width: 12 },
       { header: "Holder", key: "holder", width: 22 },
-      { header: "Booking", key: "booking", width: 30 },
+      { header: "Event", key: "booking", width: 30 },
       { header: "For", key: "purpose", width: 32 },
       { header: "How", key: "method", width: 8 },
       { header: "Reference", key: "reference", width: 16 },
@@ -217,7 +217,7 @@ export async function buildExport(db: Db, actor: Actor, kind: string, from: stri
     rows = list.length;
   } else {
     const ws = sheet(wb, "Crew pay", [
-      { header: "Booking", key: "booking", width: 30 },
+      { header: "Event", key: "booking", width: 30 },
       { header: "First day", key: "date", width: 12 },
       { header: "Crew member", key: "name", width: 22 },
       { header: "Duty", key: "duty", width: 24 },

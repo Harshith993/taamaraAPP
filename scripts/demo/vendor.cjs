@@ -36,7 +36,7 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     await d.card("Step 1", "Sign in", "Open the link we send you. Add it to your home screen to use it like an app.");
     await d.caption("Type the <b>mobile number</b> we have for your company.");
     await d.type('input[name="login"]', "98110 00005", { delay: 90 });
-    await d.caption("Then your <b>password</b>. Forgot it? Call the office and we'll reset it.", 3200);
+    await d.caption("Then your <b>password</b>. Forgot it? Tap <b>Forgot your password?</b> and we'll text you a code.", 3200);
     await d.type('input[name="password"]', "Taamara@2026", { delay: 70 });
     await d.click('button[type="submit"]', { after: 300 });
     await d.page.waitForURL(/\/vendor/, { timeout: 20000 });

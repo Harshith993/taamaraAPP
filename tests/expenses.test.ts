@@ -45,15 +45,15 @@ describe("expenses", () => {
     expect(await testDb.notification.count({ where: { userId: owner.userId, type: "approval.requested", entityId: supExpense } })).toBe(1);
   });
 
-  it("only for bookings the person is on; the company itself only with full access; never crew", async () => {
+  it("only for events the person is on; the company itself only with full access; never crew", async () => {
     await expect(submitExpense(testDb, otherManager, { eventId, categoryId: tea, description: "Snacks", amount: 100, spentOn: today })).rejects.toThrow(/access/);
-    await expect(submitExpense(testDb, manager, { categoryId: tea, description: "Office tea", amount: 100, spentOn: today })).rejects.toThrow(/Pick the booking/);
+    await expect(submitExpense(testDb, manager, { categoryId: tea, description: "Office tea", amount: 100, spentOn: today })).rejects.toThrow(/Pick the event/);
     await submitExpense(testDb, accountant, { categoryId: tea, description: "Office tea", amount: 100, spentOn: today, receiptFileId: await receipt(accountant) });
     await expect(submitExpense(testDb, crew, { eventId, categoryId: tea, description: "Snacks", amount: 100, spentOn: today })).rejects.toThrow(/Only the team/);
     await expect(submitExpense(testDb, supervisor, { eventId, categoryId: tea, description: "Snacks", amount: 100, spentOn: "2099-01-01" })).rejects.toThrow(/future/);
   });
 
-  it("owners see it with the receipt and approve; it becomes a booking cost; then it is repaid", async () => {
+  it("owners see it with the receipt and approve; it becomes an event cost; then it is repaid", async () => {
     const card = (await listPendingApprovals(testDb, owner)).find((i) => i.kind === "expense" && "description" in i && i.description === "Generator diesel");
     expect(card && card.kind === "expense" && card.receipt?.originalUrl).toMatch(/\/original\?/);
     await decideApproval(testDb, owner, (await pending(supExpense)).id, "APPROVE", undefined);
@@ -78,7 +78,7 @@ describe("expenses", () => {
     expect((await testDb.expense.findUniqueOrThrow({ where: { id: own } })).decisionNote).toBe("Use the florist's stock");
   });
 
-  it("each person sees their own and their bookings'; receipts survive the clean-up", async () => {
+  it("each person sees their own and their events'; receipts survive the clean-up", async () => {
     expect((await listExpenses(testDb, supervisor)).map((e) => e.description).sort()).toEqual(["Flowers for the stage", "Generator diesel", "Tea for the crew"]);
     expect((await listExpenses(testDb, otherManager)).length).toBe(0);
     expect((await listExpenses(testDb, accountant)).some((e) => e.description === "Office tea")).toBe(true);

@@ -19,7 +19,7 @@ export default async function RolesPage() {
         <div>
           <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">What each role can do</h1>
           <p className="mt-1 max-w-prose text-[15px] text-ink-quiet">
-            &ldquo;Their bookings&rdquo; means only the bookings a person is assigned to. Changes apply the next time they open a page, and every change is kept in the audit log.
+            &ldquo;Their events&rdquo; means only the events a person is assigned to. Changes apply the next time they open a page, and every change is kept in the audit log.
           </p>
         </div>
         <ButtonLink href="/team" variant="secondary">

@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, newNonce } from "@/lib/csp";
 
 // The service worker and the app manifest are public: browsers fetch them without a session. They hold no data.
-const PUBLIC_PATHS = ["/login", "/api/auth", "/sw.js", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/api/auth", "/sw.js", "/manifest.webmanifest"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

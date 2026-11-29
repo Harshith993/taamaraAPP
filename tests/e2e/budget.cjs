@@ -11,9 +11,9 @@ const { BASE, launch, checker, query } = require("./lib.cjs");
   try {
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: "Aditi & Karan" }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       url = `${page.url().split("?")[0]}?tab=money`;
       await page.goto(url);
       const panel = page.locator("section", { has: page.getByRole("heading", { name: /^Budget/ }) });

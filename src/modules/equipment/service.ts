@@ -196,7 +196,7 @@ export async function bookEquipment(db: Db, actor: Actor, input: BookEquipmentIn
       tx.event.findUniqueOrThrow({ where: { id: v.eventId }, select: { name: true, status: true } }),
       tx.inventoryItem.findUnique({ where: { id: v.itemId }, select: { id: true, name: true, quantityOwned: true, condition: true } }),
     ]);
-    if (["CANCELLED", "SETTLED", "COMPLETED"].includes(event.status)) throw new ConflictError("This booking is closed.");
+    if (["CANCELLED", "SETTLED", "COMPLETED"].includes(event.status)) throw new ConflictError("This event is closed.");
     if (!item || item.condition === "RETIRED") throw new ValidationError("Pick an item from the register.", { itemId: "Pick an item." });
     if (v.quantity > item.quantityOwned) throw new ValidationError(`The company owns ${item.quantityOwned} ${item.name}.`, { quantity: `At most ${item.quantityOwned}.` });
     const held = await heldElsewhere(tx, item.id, asDate(v.from), asDate(v.to));

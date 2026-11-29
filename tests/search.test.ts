@@ -18,11 +18,11 @@ beforeAll(async () => {
 afterAll(() => testDb.$disconnect());
 
 describe("the ⌘K search", () => {
-  it("the host finds every matching booking", async () => {
+  it("the host finds every matching event", async () => {
     const hits = await globalSearch(testDb, owner, "srch");
     expect(hits.filter((h) => h.kind === "booking").map((h) => h.title).sort()).toEqual(["SRCH Mine wedding", "SRCH Other wedding"]);
   });
-  it("a manager only finds the bookings they work on", async () => {
+  it("a manager only finds the events they work on", async () => {
     const hits = await globalSearch(testDb, manager, "SRCH");
     expect(hits.filter((h) => h.kind === "booking").map((h) => h.title)).toEqual(["SRCH Mine wedding"]);
   });

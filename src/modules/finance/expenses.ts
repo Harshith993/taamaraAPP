@@ -48,7 +48,7 @@ export async function submitExpense(db: Db, actor: Actor, input: ExpenseInput, m
   if (v.spentOn > todayInIndia()) throw new ValidationError("The date is in the future.", { spentOn: "Pick today or earlier." });
   return db.$transaction(async (tx) => {
     if (v.eventId) await assertEventAccess(tx, actor, v.eventId, "expenses.record");
-    else if (scope !== "ALL") throw new ValidationError("Pick the booking this was for.", { eventId: "Pick the booking." });
+    else if (scope !== "ALL") throw new ValidationError("Pick the event this was for.", { eventId: "Pick the event." });
     await assertBookingOpen(tx, v.eventId);
     if (!(await tx.expenseCategory.count({ where: { id: v.categoryId } }))) throw new ValidationError("Pick what it was for.", { categoryId: "Pick what it was for." });
     if (!v.receiptFileId) throw new ValidationError("Attach the bill or receipt. Every expense needs one.", { receiptFileId: "Attach the bill or receipt." });
@@ -63,7 +63,7 @@ export async function submitExpense(db: Db, actor: Actor, input: ExpenseInput, m
       const adv = await tx.cashAdvance.findUnique({ where: { id: v.cashAdvanceId }, select: { id: true, userId: true, status: true, eventId: true, purpose: true, event: { select: { name: true } } } });
       if (!adv || adv.userId !== actor.userId) throw new ValidationError("Pick one of your own cash advances.", { cashAdvanceId: "Pick your advance." });
       if (adv.status !== "GIVEN") throw new ConflictError("That advance isn't open for spending.");
-      if (adv.eventId && adv.eventId !== (v.eventId || null)) throw new ValidationError(`That advance is for ${adv.event?.name ?? "another booking"}.`, { eventId: `Pick ${adv.event?.name ?? "its booking"}.` });
+      if (adv.eventId && adv.eventId !== (v.eventId || null)) throw new ValidationError(`That advance is for ${adv.event?.name ?? "another event"}.`, { eventId: `Pick ${adv.event?.name ?? "its event"}.` });
       const b = await advanceBalance(tx, adv.id);
       if (v.amount > b.left + 0.005) throw new ValidationError(`Only ${formatINR(b.left, { decimals: true })} is left on that advance. Record the rest as paid by you.`, { amount: `At most ${formatINR(b.left, { decimals: true })}.` });
       advanceNote = ` from advance "${adv.purpose}"`;

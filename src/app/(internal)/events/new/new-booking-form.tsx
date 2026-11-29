@@ -50,16 +50,16 @@ export function NewBookingForm({ categories, clients }: { categories: { id: stri
         functions: fns.map((f) => ({ name: f.name.trim(), date: f.date, startTime: f.startTime, endTime: f.endTime || "", venueText: f.venueText.trim() || undefined, guests: f.guests ? Number(f.guests) : undefined })),
       });
       setResult(r);
-      if (r.ok && r.data) router.push(`/bookings/${r.data.id}?created=1`);
+      if (r.ok && r.data) router.push(`/events/${r.data.id}?created=1`);
     });
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {err && <Notice tone="error">{err.error}</Notice>}
-      <Panel title="The booking">
+      <Panel title="The event">
         <div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Booking name" name="name" placeholder="Aditi & Karan" required error={fe.name} className="lg:col-span-2" />
+          <Field label="Event name" name="name" placeholder="Aditi & Karan" required error={fe.name} className="lg:col-span-2" />
           <SelectField label="Type" name="categoryId" options={[{ value: "", label: "Pick a type…" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} error={fe.categoryId} />
           <SelectField label="Status" name="status" options={[{ value: "TENTATIVE", label: "Tentative" }, { value: "CONFIRMED", label: "Confirmed" }]} />
           <Field label="Expected guests" name="expectedGuests" type="number" min={0} inputMode="numeric" />
@@ -128,7 +128,7 @@ export function NewBookingForm({ categories, clients }: { categories: { id: stri
 
       <div className="flex justify-end">
         <Button type="submit" disabled={pending} className="min-h-12 px-6">
-          {pending ? "Creating…" : "Create booking"}
+          {pending ? "Creating…" : "Create event"}
         </Button>
       </div>
     </form>

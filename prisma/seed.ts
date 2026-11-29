@@ -118,7 +118,7 @@ async function seedReference() {
     where: { name: "Wedding: standard checklist" },
     create: {
       name: "Wedding: standard checklist",
-      description: "Created automatically for every new wedding booking.",
+      description: "Created automatically for every new wedding.",
       items: {
         create: [
           { title: "Confirm functions, dates and venues with the family", priority: "HIGH", dueOffsetDays: -45, sortOrder: 1 },

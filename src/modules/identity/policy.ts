@@ -125,5 +125,5 @@ export async function assertEventAccess(
   permission: PermissionKey = "bookings.view",
 ): Promise<void> {
   const n = await db.event.count({ where: { AND: [{ id: eventId }, eventWhere(actor, permission)] } });
-  if (n === 0) throw new ForbiddenError("You don't have access to this booking.");
+  if (n === 0) throw new ForbiddenError("You don't have access to this event.");
 }

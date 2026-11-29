@@ -83,7 +83,7 @@ export function GiveAdvanceForm({ holders, bookings, isHost, today }: { holders:
       {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <SelectField label="Who carries it" name="holderId" error={fe.holderId} options={[{ value: "", label: "Pick a manager or supervisor…" }, ...holders.map((h) => ({ value: h.id, label: h.name }))]} />
-        <SelectField label="For a booking (optional)" name="eventId" error={fe.eventId} options={[{ value: "", label: "Not for one booking" }, ...bookings.map((b) => ({ value: b.id, label: b.name }))]} />
+        <SelectField label="For an event (optional)" name="eventId" error={fe.eventId} options={[{ value: "", label: "Not for one event" }, ...bookings.map((b) => ({ value: b.id, label: b.name }))]} />
         <Field label="Amount ₹" name="amount" inputMode="decimal" error={fe.amount} />
         <Field className="sm:col-span-2" label="What it is for" name="purpose" placeholder="Flowers, tea and autos on the wedding day" error={fe.purpose} />
         <SelectField label="Handed over as" name="method" value={method} onChange={(e) => setMethod(e.target.value)} options={METHODS} />

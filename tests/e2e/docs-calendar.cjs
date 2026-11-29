@@ -17,9 +17,9 @@ const { BASE, PHONE, launch, checker } = require("./lib.cjs");
     // 1. Manager shares a layout with Gulmohar Decor and the crew
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: "Aditi & Karan" }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       await page.goto(`${page.url().split("?")[0]}?tab=docs`);
       await page.getByRole("button", { name: "+ Add a document" }).click();
       check("managers can't keep owner-only documents", (await page.locator('select[name="visibility"] option[value="OWNER_ONLY"]').count()) === 0);
@@ -60,7 +60,7 @@ const { BASE, PHONE, launch, checker } = require("./lib.cjs");
     }
     {
       const { ctx, page } = await signIn("99220 00002", PHONE);
-      check("crew on the booking see it on Today", (await page.getByRole("link", { name: title }).count()) === 1);
+      check("crew on the event see it on Today", (await page.getByRole("link", { name: title }).count()) === 1);
       await ctx.close();
     }
 

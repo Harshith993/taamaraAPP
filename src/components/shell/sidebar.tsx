@@ -71,7 +71,12 @@ export function Sidebar({ items, name, roleLabel }: { items: NavItem[]; name: st
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-[13.5px] font-semibold">{name}</span>
-          <span className="truncate text-[12px] text-ink-quiet">{roleLabel}</span>
+          <span className="truncate text-[12px] text-ink-quiet">
+            {roleLabel} ·{" "}
+            <Link href="/set-password" className="text-ink-quiet underline-offset-2 hover:underline">
+              Change password
+            </Link>
+          </span>
         </span>
       </div>
     </aside>

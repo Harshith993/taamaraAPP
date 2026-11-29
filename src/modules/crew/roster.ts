@@ -178,7 +178,7 @@ export async function addUnavailable(db: Db, actor: Actor, workerId: string, inp
     const w = await tx.worker.findFirst({ where: { id: workerId, deletedAt: null }, select: { name: true } });
     if (!w) throw new NotFoundError("That crew member");
     const booked = await tx.crewShift.count({ where: { date, assignment: { workerId, status: { in: ["ASSIGNED", "CONFIRMED"] } } } });
-    if (booked) throw new ConflictError(`${own ? "You are" : `${w.name} is`} already booked that day. ${own ? "Please call the manager." : "Take them off that booking first."}`);
+    if (booked) throw new ConflictError(`${own ? "You are" : `${w.name} is`} already booked that day. ${own ? "Please call the manager." : "Take them off that event first."}`);
     await tx.workerUnavailability.upsert({ where: { workerId_date: { workerId, date } }, create: { workerId, date, reason: v.reason || null }, update: { reason: v.reason || null } });
     await recordAudit(tx, actor, { action: "update", entityType: "worker", entityId: workerId, summary: `${w.name} not available on ${v.date}${v.reason ? ` (${v.reason})` : ""}` }, meta);
   });

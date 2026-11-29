@@ -28,30 +28,30 @@ async function visibleEvents(actor: (typeof s.actors)[keyof typeof s.actors], pe
   return rows.map((r) => r.name).sort();
 }
 
-describe("who sees which booking", () => {
-  it("owners and the accountant see every booking", async () => {
+describe("who sees which event", () => {
+  it("owners and the accountant see every event", async () => {
     expect(await visibleEvents(s.actors.owner)).toEqual(["E1", "E2"]);
     expect(await visibleEvents(s.actors.accountant)).toEqual(["E1", "E2"]);
   });
 
-  it("managers and supervisors see only bookings they are assigned to", async () => {
+  it("managers and supervisors see only events they are assigned to", async () => {
     expect(await visibleEvents(s.actors.managerA)).toEqual(["E1"]);
     expect(await visibleEvents(s.actors.managerB)).toEqual(["E2"]);
     expect(await visibleEvents(s.actors.supervisor)).toEqual(["E1"]);
   });
 
-  it("a vendor sees only bookings they are booked on; crew only bookings they are hired for", async () => {
+  it("a vendor sees only events they are booked on; crew only events they are hired for", async () => {
     expect(await visibleEvents(s.actors.vendor)).toEqual(["E1"]);
     expect(await visibleEvents(s.actors.crew)).toEqual(["E2"]);
   });
 
-  it("a declined vendor job no longer opens the booking", async () => {
+  it("a declined vendor job no longer opens the event", async () => {
     await testDb.vendorAssignment.update({ where: { id: s.assignments.vOnE1.id }, data: { status: "DECLINED" } });
     expect(await visibleEvents(s.actors.vendor)).toEqual([]);
     await testDb.vendorAssignment.update({ where: { id: s.assignments.vOnE1.id }, data: { status: "IN_PROGRESS" } });
   });
 
-  it("assertEventAccess refuses bookings outside a person's reach", async () => {
+  it("assertEventAccess refuses events outside a person's reach", async () => {
     await expect(assertEventAccess(testDb, s.actors.managerA, s.events.e1.id)).resolves.toBeUndefined();
     await expect(assertEventAccess(testDb, s.actors.managerA, s.events.e2.id)).rejects.toThrow(/don't have access/);
     await expect(assertEventAccess(testDb, s.actors.crew, s.events.e1.id)).rejects.toThrow(/don't have access/);
@@ -65,14 +65,14 @@ describe("who sees which booking", () => {
 });
 
 describe("vendor jobs and quotes", () => {
-  it("vendors see only their own jobs, never another vendor's on the same booking", async () => {
+  it("vendors see only their own jobs, never another vendor's on the same event", async () => {
     const jobs = await testDb.vendorAssignment.findMany({ where: vendorAssignmentWhere(s.actors.vendor), select: { id: true } });
     expect(jobs.map((j) => j.id)).toEqual([s.assignments.vOnE1.id]);
     const quotes = await testDb.quotation.findMany({ where: { assignment: vendorAssignmentWhere(s.actors.vendor, "quotes.view") }, select: { vendorId: true } });
     expect(quotes.every((q) => q.vendorId === s.vendors.v.id)).toBe(true);
   });
 
-  it("managers see quotes on their bookings; supervisors see none", async () => {
+  it("managers see quotes on their events; supervisors see none", async () => {
     const forA = await testDb.vendorAssignment.findMany({ where: { AND: [vendorAssignmentWhere(s.actors.managerA, "quotes.view"), { id: { in: Object.values(s.assignments).map((a) => a.id) } }] } });
     expect(forA.map((a) => a.id).sort()).toEqual([s.assignments.vOnE1.id, s.assignments.v2OnE1.id].sort());
     expect(can(s.actors.supervisor, "quotes.view")).toBe(false);
@@ -94,7 +94,7 @@ describe("crew assignments and pay", () => {
     expect(await testDb.crewAssignment.count({ where: crewAssignmentWhere(s.actors.vendor) })).toBe(0);
   });
 
-  it("supervisors cannot see pay; managers see pay only on their bookings", async () => {
+  it("supervisors cannot see pay; managers see pay only on their events", async () => {
     expect(can(s.actors.supervisor, "crew.pay.view")).toBe(false);
     const forB = await testDb.crewAssignment.findMany({ where: { AND: [crewAssignmentWhere(s.actors.managerB, "crew.pay.view"), { id: { in: [s.assignments.wOnE2.id, s.assignments.w2OnE1.id] } }] } });
     expect(forB.map((r) => r.id)).toEqual([s.assignments.wOnE2.id]);
@@ -116,7 +116,7 @@ describe("payments", () => {
     expect(await visiblePayments(s.actors.crew)).toEqual([s.payments.toW.id]);
   });
 
-  it("managers see what is paid out on their bookings, never client receipts", async () => {
+  it("managers see what is paid out on their events, never client receipts", async () => {
     expect(await visiblePayments(s.actors.managerA)).toEqual([s.payments.toV.id]);
     expect(await visiblePayments(s.actors.managerB)).toEqual([s.payments.toV2OnE2.id, s.payments.toW.id].sort());
   });
@@ -134,7 +134,7 @@ describe("tasks and proof", () => {
     return (await testDb.task.findMany({ where: { AND: [taskWhere(actor), { id: { in: ids } }] }, select: { title: true } })).map((t) => t.title).sort();
   }
 
-  it("everyone sees their own tasks; staff also see tasks on their bookings", async () => {
+  it("everyone sees their own tasks; staff also see tasks on their events", async () => {
     expect(await taskTitles(s.actors.crew)).toEqual(["E2 task for crew"]);
     expect(await taskTitles(s.actors.accountant)).toEqual(["General task for accountant"]);
     expect(await taskTitles(s.actors.managerA)).toEqual(["E1 task for supervisor"]);
@@ -152,7 +152,7 @@ describe("tasks and proof", () => {
     expect(await proofIds(s.actors.crew)).toEqual([s.proofs.byCrew.id]);
   });
 
-  it("staff see proof by booking", async () => {
+  it("staff see proof by event", async () => {
     expect(await proofIds(s.actors.supervisor)).toEqual([s.proofs.byVendor.id]);
     expect(await proofIds(s.actors.managerB)).toEqual([s.proofs.byCrew.id, s.proofs.onE2Task.id].sort());
   });

@@ -7,7 +7,7 @@ import { requestMeta, requireActor } from "@/modules/identity/session";
 import { cancelJob, inviteVendor, issueWorkOrder, signOffJob, type InviteVendorInput } from "@/modules/vendors/jobs";
 
 function refresh(eventId: string) {
-  revalidatePath(`/bookings/${eventId}`);
+  revalidatePath(`/events/${eventId}`);
 }
 
 export async function inviteVendorAction(input: InviteVendorInput): Promise<ActionResult> {

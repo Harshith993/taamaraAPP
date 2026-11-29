@@ -246,7 +246,7 @@ export async function decideApproval(db: Db, actor: Actor, approvalId: string, d
           type: `approval.${decision.toLowerCase()}`,
           title: `${decision === "APPROVE" ? "Approved" : decision === "REVISE" ? "Sent back" : "Not approved"}: ${req.summary}`,
           body: note,
-          link: req.type === "PAYMENT" ? "/money" : req.type === "CASH_ADVANCE" ? "/advances" : req.type === "EXPENSE" ? "/expenses" : req.type === "BUDGET" && req.eventId ? `/bookings/${req.eventId}?tab=money` : req.eventId ? `/bookings/${req.eventId}?tab=${req.type === "QUOTATION" ? "vendors" : "crew"}` : null,
+          link: req.type === "PAYMENT" ? "/money" : req.type === "CASH_ADVANCE" ? "/advances" : req.type === "EXPENSE" ? "/expenses" : req.type === "BUDGET" && req.eventId ? `/events/${req.eventId}?tab=money` : req.eventId ? `/events/${req.eventId}?tab=${req.type === "QUOTATION" ? "vendors" : "crew"}` : null,
           entityType: req.type.toLowerCase(),
           entityId: req.entityId,
         },

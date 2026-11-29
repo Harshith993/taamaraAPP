@@ -53,7 +53,7 @@ import { InviteVendorForm, VendorRowActions } from "./vendor-controls";
 import { BookEquipmentForm, CancelEquipmentBooking, CheckInEquipment, CheckOutEquipment } from "@/components/equipment-controls";
 import { bookingEquipment, categoryLabel, equipmentAvailability } from "@/modules/equipment/service";
 
-export const metadata: Metadata = { title: "Booking" };
+export const metadata: Metadata = { title: "Event" };
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -124,16 +124,16 @@ export default async function BookingPage({
     <div className="flex flex-col gap-4">
       {sp.created && (
         <Notice tone="ok">
-          Booking created. Its checklist tasks are on the Tasks tab.
+          Event created. Its checklist tasks are on the Tasks tab.
         </Notice>
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <Link
-            href="/bookings"
+            href="/events"
             className="group inline-flex w-fit items-center gap-1 text-[13.5px] font-medium text-ink-quiet no-underline hover:text-ink"
           >
-            ← Bookings
+            ← Events
           </Link>
           <h1 className="font-condensed text-[clamp(30px,3.6vw,42px)] leading-[0.95]">
             {header.name} · {header.category.name}
@@ -202,13 +202,13 @@ export default async function BookingPage({
       </ul>
 
       <nav
-        aria-label="Booking sections"
+        aria-label="Event sections"
         className="flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-ground p-1 text-[13.5px] font-medium"
       >
         {TABS.filter((t) => tabVisible(actor, t.key)).map((t) => (
           <Link
             key={t.key}
-            href={`/bookings/${id}?tab=${t.key}`}
+            href={`/events/${id}?tab=${t.key}`}
             aria-current={t.key === tab ? "page" : undefined}
             className={`group flex min-h-10 items-center gap-1.5 rounded-full px-3.5 no-underline transition duration-150 ${t.key === tab ? "bg-white text-ink shadow-[var(--shadow-card)]" : "text-ink-quiet hover:-translate-y-px hover:text-ink"}`}
           >
@@ -402,7 +402,7 @@ async function Overview({ actor, header }: { actor: Actor; header: Header }) {
           )}
         </Panel>
         {can(actor, "bookings.cancel") && !["CANCELLED", "SETTLED", "COMPLETED"].includes(header.status) && <CancelBooking eventId={header.id} />}
-        {header.status === "CANCELLED" && <Notice tone="info">This booking was cancelled.</Notice>}
+        {header.status === "CANCELLED" && <Notice tone="info">This event was cancelled.</Notice>}
       </div>
     </div>
   );
@@ -449,7 +449,7 @@ async function Schedule({ actor, eventId }: { actor: Actor; eventId: string }) {
                 <span className="flex flex-col leading-tight">
                   <span className={`text-[14.5px] font-semibold ${s.done ? "line-through" : ""}`}>{s.title}</span>
                   <span className="text-[12.5px] text-ink-quiet">
-                    {s.function?.name ?? "Whole booking"} ·{" "}
+                    {s.function?.name ?? "Whole event"} ·{" "}
                     {formatDate(s.startsAt)}
                     {s.endsAt ? `–${formatTime(s.endsAt)}` : ""}
                     {s.location ? ` · ${s.location}` : ""}
@@ -534,7 +534,7 @@ async function Needs({ actor, eventId }: { actor: Actor; eventId: string }) {
                   {r.quantity ? ` · ${Number(r.quantity)}${r.unit ? ` ${r.unit}` : ""}` : ""}
                 </span>
                 <span className="text-[12.5px] text-ink-quiet">
-                  {r.function?.name ?? "Whole booking"}
+                  {r.function?.name ?? "Whole event"}
                   {r.vendorCategory ? ` · ${r.vendorCategory.name}` : ""}
                   {r.source === "CLIENT" ? " · asked by the client" : ""}
                   {r.vendorAssignment ? ` · ${r.vendorAssignment.vendor.companyName}` : ""}
@@ -724,7 +724,7 @@ async function Vendors({ actor, eventId }: { actor: Actor; eventId: string }) {
                     )}
                     <td className="px-3 py-2.5 text-right font-mono">
                       {r.proofCount ? (
-                        <Link href={`/bookings/${eventId}?tab=proof`}>
+                        <Link href={`/events/${eventId}?tab=proof`}>
                           {r.proofCount}
                         </Link>
                       ) : (
@@ -945,7 +945,7 @@ async function Tasks({ actor, eventId }: { actor: Actor; eventId: string }) {
                     {t._count.proofs ? (
                       <>
                         {" · "}
-                        <Link href={`/bookings/${eventId}?tab=proof`}>{t._count.proofs} proof sent</Link>
+                        <Link href={`/events/${eventId}?tab=proof`}>{t._count.proofs} proof sent</Link>
                       </>
                     ) : null}
                   </span>
@@ -974,7 +974,7 @@ async function Proof({ actor, eventId }: { actor: Actor; eventId: string }) {
     return (
       <Panel>
         <EmptyState title="No proof yet">
-          Photos and videos that vendors and crew send for this booking
+          Photos and videos that vendors and crew send for this event
           appear here.
         </EmptyState>
       </Panel>
@@ -1061,7 +1061,7 @@ async function Money({ actor, eventId }: { actor: Actor; eventId: string }) {
         {ledger.margin !== null && <Stat label="Margin before tax" value={formatINR(ledger.margin)} tone={ledger.margin < 0 ? "now" : "ok"} />}
       </dl>
 
-      {settlement ? <SettlementPanel eventId={eventId} s={settlement} /> : locked ? <Notice tone="ok">This booking is settled. Its money is final and locked.</Notice> : null}
+      {settlement ? <SettlementPanel eventId={eventId} s={settlement} /> : locked ? <Notice tone="ok">This event is settled. Its money is final and locked.</Notice> : null}
 
       {budget && <BudgetPanel eventId={eventId} budget={budget} />}
 
@@ -1330,7 +1330,7 @@ function SettlementPanel({ eventId, s }: { eventId: string; s: SettlementView })
         <div className="flex flex-col gap-1 px-3.5 py-3 text-[14px]">
           <p>
             Settled {formatDate(s.settled.at, { day: "numeric", month: "short", year: "numeric" })}
-            {s.settled.by ? ` by ${s.settled.by}` : ""}. The figures below are final and the booking&apos;s money is locked.
+            {s.settled.by ? ` by ${s.settled.by}` : ""}. The figures below are final and the event&apos;s money is locked.
             {s.settled.note ? <span className="text-ink-quiet"> · {s.settled.note}</span> : null}
           </p>
           <p className="font-mono text-[13px]">

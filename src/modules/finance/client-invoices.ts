@@ -120,7 +120,7 @@ export async function updateClientBilling(db: Db, actor: Actor, eventId: string,
   const code = gstin ? gstin.slice(0, 2) : v.stateCode || null;
   return db.$transaction(async (tx) => {
     const ev = await tx.event.findUnique({ where: { id: eventId }, select: { client: { select: { id: true, name: true, gstin: true, address: true, city: true, state: true } } } });
-    if (!ev) throw new NotFoundError("That booking");
+    if (!ev) throw new NotFoundError("That event");
     const data = { gstin, address: v.address || null, city: v.city || null, state: stateName(code) };
     await tx.client.update({ where: { id: ev.client.id }, data });
     await recordAudit(tx, actor, { action: "update", entityType: "client", entityId: ev.client.id, summary: `Billing details of ${ev.client.name}: ${gstin ? `GSTIN ${gstin}` : "no GSTIN"}, ${data.state ?? "state not set"}`, financial: true, before: { gstin: ev.client.gstin, address: ev.client.address, city: ev.client.city, state: ev.client.state }, after: data }, meta);
@@ -153,7 +153,7 @@ export async function draftInvoice(db: Db, actor: Actor, input: DraftInput, meta
     const balances = await chargeBalances(tx, v.eventId);
     const items = v.lines.map((l, i) => {
       const c = balances.find((b) => b.id === l.chargeId);
-      if (!c) throw new ValidationError("Pick charges from this booking.");
+      if (!c) throw new ValidationError("Pick charges from this event.");
       const amount = round2(l.amount);
       if (amount > c.left + 0.005) throw new ConflictError(`"${c.description}" has ${formatINR(c.left, { decimals: true })} left to bill.`);
       const part = amount < c.amount - 0.005;

@@ -1,5 +1,6 @@
 import { CalendarHeart, Camera, Sparkles, UsersRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LotusBadge, PetalStripe, Wordmark } from "@/components/brand";
 import { IconTile, type Tint } from "@/components/ui";
@@ -9,10 +10,10 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Sign in" };
 
 const FEATURES: { icon: typeof Sparkles; tint: Tint; title: string; text: string }[] = [
-  { icon: CalendarHeart, tint: "pink", title: "Every booking", text: "Functions, run sheets and the team — one page per celebration." },
+  { icon: CalendarHeart, tint: "pink", title: "Every event", text: "Functions, run sheets and the team — one page per celebration." },
   { icon: UsersRound, tint: "sky", title: "Vendors and crew", text: "Quotes, work orders, shifts and proof, straight from their phones." },
   { icon: Camera, tint: "yellow", title: "Proof from the venue", text: "Photos and videos of the work, approved before anyone is paid." },
-  { icon: Wallet, tint: "green", title: "Money that settles", text: "Payments, GST and margins, closed booking by booking." },
+  { icon: Wallet, tint: "green", title: "Money that settles", text: "Payments, GST and margins, closed event by event." },
 ];
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -48,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="rainbow-text">It&apos;s a second brain.</span>
             </h1>
             <p className="max-w-[560px] text-[17px] leading-relaxed text-ink-quiet">
-              Weddings, sangeets, birthdays — every booking, vendor, crew shift and rupee in one calm place. It&apos;s not software — it&apos;s a superpower for event day.
+              Weddings, sangeets, birthdays — every event, vendor, crew shift and rupee in one calm place. It&apos;s not software — it&apos;s a superpower for event day.
             </p>
           </div>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -70,7 +71,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <p className="text-[14.5px] text-ink-quiet">Sign in with your mobile number or email.</p>
           </div>
           <LoginForm next={safeNext} />
-          <p className="text-[13.5px] leading-relaxed text-ink-quiet">Forgot your password? Ask a host to reset it. New to the team? A host sets up your login.</p>
+          <p className="text-[13.5px] leading-relaxed text-ink-quiet">
+            <Link href="/forgot-password" className="font-semibold text-plum">
+              Forgot your password?
+            </Link>{" "}
+            Reset it with a code sent to your phone. New to the team? A host sets up your login.
+          </p>
         </section>
       </div>
     </main>

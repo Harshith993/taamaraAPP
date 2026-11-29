@@ -56,7 +56,7 @@ beforeAll(async () => {
 afterAll(() => testDb.$disconnect());
 
 describe("adding proof", () => {
-  it("a vendor adds photos to their own accepted job; the booking team is told", async () => {
+  it("a vendor adds photos to their own accepted job; the event team is told", async () => {
     const before = await testDb.notification.count({ where: { userId: { in: [manager.userId, supervisor.userId] }, type: "proof.submitted" } });
     const r = await addProof(testDb, vendor, { target: { kind: "vendorJob", id: acceptedJob }, fileIds: [await proofFile(vendor), await proofFile(vendor, "video/mp4", "PROCESSING")], caption: "All uplighters on", latitude: 26.9125, longitude: 75.7874 });
     expect(r.count).toBe(2);
@@ -73,7 +73,7 @@ describe("adding proof", () => {
     await expect(addProof(testDb, crew, { target: { kind: "vendorJob", id: acceptedJob }, fileIds: [await proofFile(crew)] })).rejects.toThrow(/not found/);
   });
 
-  it("crew add proof to their own booking and their own tasks only", async () => {
+  it("crew add proof to their own event and their own tasks only", async () => {
     await addProof(testDb, crew, { target: { kind: "crewAssignment", id: crewAssignment }, fileIds: [await proofFile(crew)] });
     await addProof(testDb, crew, { target: { kind: "task", id: crewTask }, fileIds: [await proofFile(crew)] });
     await expect(addProof(testDb, crew, { target: { kind: "crewAssignment", id: otherCrewAssignment }, fileIds: [await proofFile(crew)] })).rejects.toThrow(/not found/);
@@ -90,7 +90,7 @@ describe("adding proof", () => {
     await expect(addProof(testDb, crew, { target: { kind: "crewAssignment", id: crewAssignment }, fileIds: [once] })).rejects.toThrow(/already sent/);
   });
 
-  it("staff on the booking can add proof; staff elsewhere and the accountant cannot", async () => {
+  it("staff on the event can add proof; staff elsewhere and the accountant cannot", async () => {
     await addProof(testDb, supervisor, { target: { kind: "vendorJob", id: otherVendorJob }, fileIds: [await proofFile(supervisor)] });
     await expect(addProof(testDb, otherManager, { target: { kind: "vendorJob", id: otherVendorJob }, fileIds: [await proofFile(otherManager)] })).rejects.toThrow(/access/);
     await expect(addProof(testDb, accountant, { target: { kind: "vendorJob", id: otherVendorJob }, fileIds: [await proofFile(accountant)] })).rejects.toThrow(/can't add proof/);
@@ -109,7 +109,7 @@ describe("seeing proof", () => {
     expect(await listProof(testDb, otherCrew)).toEqual([]);
   });
 
-  it("the booking team sees everything with review rights; other managers see nothing", async () => {
+  it("the event team sees everything with review rights; other managers see nothing", async () => {
     const team = await listProof(testDb, supervisor, { eventId });
     expect(team.length).toBe(6);
     expect(team.filter((p) => p.canReview).length).toBe(5); // not their own upload

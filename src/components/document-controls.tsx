@@ -68,8 +68,8 @@ export function AddDocumentForm({ eventId, vendors, ownerOnly }: { eventId: stri
           value={visibility}
           onChange={(e) => setVisibility(e.target.value)}
           options={[
-            { value: "BOOKING_TEAM", label: "This booking's team (managers, supervisors) and hosts" },
-            { value: "INTERNAL", label: "All staff who can open this booking, including the accountant" },
+            { value: "BOOKING_TEAM", label: "This event's team (managers, supervisors) and hosts" },
+            { value: "INTERNAL", label: "All staff who can open this event, including the accountant" },
             { value: "SHARED", label: "Staff, plus vendors or crew I pick" },
             ...(ownerOnly ? [{ value: "OWNER_ONLY", label: "Hosts only" }] : []),
           ]}
@@ -90,7 +90,7 @@ export function AddDocumentForm({ eventId, vendors, ownerOnly }: { eventId: stri
             })}
             <label className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-2.5 text-[13.5px] ${shareWithCrew ? "border-line bg-look" : "border-rule-soft"}`}>
               <input type="checkbox" className="h-4 w-4 accent-plum" checked={shareWithCrew} onChange={() => setCrew(!shareWithCrew)} />
-              The booking&apos;s crew
+              The event&apos;s crew
             </label>
           </div>
           {fe.share && <span className="text-[13px] font-semibold text-now">{fe.share}</span>}

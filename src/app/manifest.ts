@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Taamara Taamara",
     short_name: "Taamara",
-    description: "Bookings, vendors, crew, tasks and money in one place.",
+    description: "Events, vendors, crew, tasks and money in one place.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

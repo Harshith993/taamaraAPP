@@ -26,9 +26,9 @@ export const AUDIENCES = ["BOOKING_TEAM", "BOOKING_CREW", "BOOKING_VENDORS", "AL
 export type Audience = (typeof AUDIENCES)[number];
 export const COMPANY_WIDE: readonly Audience[] = ["ALL_STAFF", "ALL_CREW", "ALL_VENDORS"];
 export const AUDIENCE_LABELS: Record<Audience, string> = {
-  BOOKING_TEAM: "The booking's team",
-  BOOKING_CREW: "The booking's crew",
-  BOOKING_VENDORS: "The booking's vendors",
+  BOOKING_TEAM: "The event's team",
+  BOOKING_CREW: "The event's crew",
+  BOOKING_VENDORS: "The event's vendors",
   ALL_STAFF: "All staff",
   ALL_CREW: "All crew",
   ALL_VENDORS: "All vendors",
@@ -94,7 +94,7 @@ export async function sendAnnouncement(db: Db, actor: Actor, input: Announcement
   const scope = assertCan(actor, "announcements.send", "You can't send announcements.");
   const companyWide = COMPANY_WIDE.includes(v.audience);
   if (companyWide && scope !== "ALL") throw new ForbiddenError("Only hosts send announcements to everyone.");
-  if (!companyWide && !v.eventId) throw new ValidationError("Pick the booking.", { eventId: "Pick the booking." });
+  if (!companyWide && !v.eventId) throw new ValidationError("Pick the event.", { eventId: "Pick the event." });
   return db.$transaction(async (tx) => {
     const eventId = companyWide ? null : v.eventId!;
     let eventName: string | null = null;

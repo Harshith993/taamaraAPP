@@ -11,7 +11,7 @@ import type { SearchHit } from "@/modules/search/service";
 import { NAV_ICONS, type NavItem } from "./nav-icons";
 
 const KIND_ICON: Record<SearchHit["kind"], LucideIcon> = { booking: CalendarHeart, vendor: Store, crew: UserRound };
-const KIND_LABEL: Record<SearchHit["kind"], string> = { booking: "Bookings", vendor: "Vendors", crew: "Crew" };
+const KIND_LABEL: Record<SearchHit["kind"], string> = { booking: "Events", vendor: "Vendors", crew: "Crew" };
 
 interface Row {
   key: string;
@@ -132,13 +132,13 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
             aria-expanded="true"
             aria-controls="tt-search-list"
             aria-activedescendant={rows[index] ? `tt-row-${index}` : undefined}
-            placeholder="Search bookings, vendors, crew or pages"
+            placeholder="Search events, vendors, crew or pages"
             className="min-h-14 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-quiet"
           />
           <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[11.5px] text-ink-quiet sm:block">Esc</kbd>
         </div>
         <ul id="tt-search-list" role="listbox" aria-label="Results" className="flex-1 overflow-y-auto p-2">
-          {rows.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-ink-quiet">{busy ? "Searching…" : "Nothing found. Try a client's name or a booking code."}</li>}
+          {rows.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-ink-quiet">{busy ? "Searching…" : "Nothing found. Try a client's name or an event code."}</li>}
           {rows.map((r, i) => {
             const head = r.section !== lastSection ? r.section : null;
             lastSection = r.section;
@@ -182,7 +182,7 @@ export function SearchButton() {
       className="flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-white px-3.5 text-[14px] text-ink-quiet shadow-[0_1px_2px_rgb(22_20_31/0.05)] transition hover:text-ink md:min-w-[300px]"
     >
       <Search aria-hidden className="size-[18px]" />
-      <span className="hidden flex-1 text-left md:block">Search bookings, vendors, crew…</span>
+      <span className="hidden flex-1 text-left md:block">Search events, vendors, crew…</span>
       <kbd className="hidden rounded-md border border-line bg-ground px-1.5 text-[11.5px] lg:block">⌘K</kbd>
     </button>
   );

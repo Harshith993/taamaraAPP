@@ -4,7 +4,7 @@
 const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
 
 const PAGES = {
-  "98000 00001": ["/home", "/bookings", "/calendar", "/money", "/approvals", "/messages", "/settings", "/vendors", "/roster", "/proof", "/expenses", "/team", "/notifications"],
+  "98000 00001": ["/home", "/events", "/calendar", "/money", "/approvals", "/messages", "/settings", "/vendors", "/roster", "/proof", "/expenses", "/team", "/notifications"],
   "98110 00005": ["/vendor", "/vendor/messages", "/vendor/profile"],
   "99220 00002": ["/crew", "/crew/messages", "/crew/me"],
 };
@@ -54,11 +54,11 @@ const PAGES = {
         if (!/\/home/.test(page.url())) blocked.push(p);
       }
       check("crew, proof and event day pages send the accountant home", blocked.length === 0, blocked.join(", "));
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a").first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
-      const tabs = await page.getByRole("navigation", { name: "Booking sections" }).textContent();
-      check("a booking shows the accountant its money but not crew, proof or docs", /Money/.test(tabs) && !/Crew|Proof|Docs|Schedule|Needs/.test(tabs), tabs.replace(/\s+/g, " ").trim());
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
+      const tabs = await page.getByRole("navigation", { name: "Event sections" }).textContent();
+      check("an event shows the accountant its money but not crew, proof or docs", /Money/.test(tabs) && !/Crew|Proof|Docs|Schedule|Needs/.test(tabs), tabs.replace(/\s+/g, " ").trim());
       await ctx.close();
     }
 

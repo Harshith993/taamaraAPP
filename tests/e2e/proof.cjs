@@ -109,12 +109,12 @@ async function makeMedia() {
     // 5. Owner plays the seeded walkthrough video on the booking
     {
       const { ctx, page } = await signIn("98000 00001");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: "Aditi & Karan" }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       await page.goto(`${page.url().split("?")[0]}?tab=proof`);
       const tiles = await page.locator("figure").count();
-      check("owner sees the booking's proof", tiles >= 5, `${tiles} items`);
+      check("owner sees the event's proof", tiles >= 5, `${tiles} items`);
       await page.screenshot({ path: `${out}/34-booking-proof.png`, fullPage: true });
       await page.locator("li").filter({ hasText: "Setup walkthrough" }).getByRole("button", { name: /Open/ }).click();
       const playing = await page.waitForFunction(() => {

@@ -28,7 +28,7 @@ function AdvanceCard({ a, office, isHost, today }: { a: AdvanceItem; office: boo
           </span>
           <span className="mt-0.5 text-[13px] text-ink-quiet">
             {office ? `${a.purpose} · ` : ""}
-            {a.event ? <Link href={`/bookings/${a.event.id}`}>{a.event.name}</Link> : "Not for one booking"}
+            {a.event ? <Link href={`/events/${a.event.id}`}>{a.event.name}</Link> : "Not for one event"}
             {a.givenOn ? ` · given ${formatCalendarDate(a.givenOn, { day: "numeric", month: "short" })} (${a.method.toLowerCase()}${a.reference ? ` ${a.reference}` : ""})` : ""}
           </span>
         </span>
@@ -183,7 +183,7 @@ export default async function AdvancesPage({ searchParams }: { searchParams: Pro
         {advances.length === 0 ? (
           <EmptyState title={showAll ? "No advances yet" : "No open advances"}>
             <span className="inline-flex items-center gap-1.5">
-              <Banknote aria-hidden className="size-4" /> {office ? "Give one above when someone needs cash on site." : "When a host gives you cash for a booking, it appears here."}
+              <Banknote aria-hidden className="size-4" /> {office ? "Give one above when someone needs cash on site." : "When a host gives you cash for an event, it appears here."}
             </span>
           </EmptyState>
         ) : (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BankForm, OwnProfileForm } from "@/components/directory-forms";
 import { PortalShell } from "@/components/portal-shell";
-import { Notice, Panel } from "@/components/ui";
+import { ButtonLink, Notice, Panel } from "@/components/ui";
 import { db } from "@/lib/db";
 import { formatPhone } from "@/lib/phone";
 import { can } from "@/modules/identity/policy";
@@ -81,6 +81,9 @@ export default async function VendorProfilePage() {
           </ul>
           <p className="border-t border-rule-soft px-3.5 py-2 text-[12.5px] text-ink-quiet">Need a login for someone on your team? Ask Taamara Taamara.</p>
         </Panel>
+        <ButtonLink href="/set-password" variant="secondary" className="min-h-12">
+          Change my password
+        </ButtonLink>
       </div>
     </PortalShell>
   );

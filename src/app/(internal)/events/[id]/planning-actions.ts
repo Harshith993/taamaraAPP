@@ -38,7 +38,7 @@ export async function updateDetailsAction(eventId: string, input: z.input<typeof
 
 export async function cancelBookingAction(eventId: string, reason: string) {
   const actor = await requireActor();
-  return run(async () => cancelBooking(db, actor, eventId, reason, await requestMeta()), "Booking cancelled. Everyone on it has been told.");
+  return run(async () => cancelBooking(db, actor, eventId, reason, await requestMeta()), "Event cancelled. Everyone on it has been told.");
 }
 
 export async function saveFunctionAction(eventId: string, input: FunctionInput) {

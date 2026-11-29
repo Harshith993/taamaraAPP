@@ -88,7 +88,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Sparkles aria-hidden className="ml-2 inline size-7 animate-twinkle align-[-2px] text-[#a855f7]" />
           </h1>
           <p className="mt-1 text-[15px] text-ink-quiet">
-            {formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })} · {events.length} upcoming booking{events.length === 1 ? "" : "s"}
+            {formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })} · {events.length} upcoming event{events.length === 1 ? "" : "s"}
             {bookingScope === "ASSIGNED" ? " assigned to you" : ""}
           </p>
         </div>
@@ -105,9 +105,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <WaitingAnnouncements actor={actor} />
 
       <div className="flex flex-wrap items-start gap-4">
-        <Panel title={`Upcoming bookings · ${events.length}`} className="min-w-0 flex-[999_1_560px]">
+        <Panel title={`Upcoming events · ${events.length}`} className="min-w-0 flex-[999_1_560px]">
           {events.length === 0 ? (
-            <EmptyState title="No upcoming bookings">{bookingScope === "ASSIGNED" ? "When a host assigns you to a booking it appears here." : "New bookings appear here."}</EmptyState>
+            <EmptyState title="No upcoming events">{bookingScope === "ASSIGNED" ? "When a host assigns you to an event it appears here." : "New events appear here."}</EmptyState>
           ) : (
             <ul>
               {events.map((e) => {
@@ -118,7 +118,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <span className="h-9 w-2.5" style={{ background: e.category.color }} aria-hidden="true" />
                     <span className="flex min-w-0 flex-col leading-tight">
                       <span className="flex flex-wrap items-center gap-2">
-                        <Link href={`/bookings/${e.id}`} className="text-[15px] font-bold text-ink">{e.name}</Link>
+                        <Link href={`/events/${e.id}`} className="text-[15px] font-bold text-ink">{e.name}</Link>
                         <Tag tone={EVENT_STATUS_TONE[e.status]}>{e.status.replace("_", " ")}</Tag>
                       </span>
                       <span className="text-[13px] text-ink-quiet">
@@ -200,7 +200,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p>
                 Signed in as <strong>{roleNames}</strong>.
               </p>
-              <p>{bookingScope === "ALL" ? "You can see every booking." : bookingScope === "ASSIGNED" ? "You can see the bookings you are assigned to." : "You cannot see bookings."}</p>
+              <p>{bookingScope === "ALL" ? "You can see every event." : bookingScope === "ASSIGNED" ? "You can see the events you are assigned to." : "You cannot see events."}</p>
               <p>{seesBilling ? "You can see client billing and margins." : "Client billing and margins are hidden from your role."}</p>
             </div>
           </Panel>

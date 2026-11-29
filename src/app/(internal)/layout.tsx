@@ -18,7 +18,7 @@ export default async function InternalLayout({ children }: { children: React.Rea
 
   // Only pages that exist and that this person may open appear in the menu.
   const items: NavItem[] = [{ href: "/home", label: "Home", group: "Work" }];
-  if (can(actor, "bookings.view")) items.push({ href: "/bookings", label: "Bookings", group: "Work" }, { href: "/calendar", label: "Calendar", group: "Work" });
+  if (can(actor, "bookings.view")) items.push({ href: "/events", label: "Events", group: "Work" }, { href: "/calendar", label: "Calendar", group: "Work" });
   if (can(actor, "eventDay.run")) items.push({ href: "/event-day", label: "Event day", group: "Work" });
   if (can(actor, "vendors.view")) items.push({ href: "/vendors", label: "Vendors", group: "People" });
   if (can(actor, "crew.view")) items.push({ href: "/roster", label: "Crew", group: "People" });

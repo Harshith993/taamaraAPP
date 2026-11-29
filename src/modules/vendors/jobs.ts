@@ -110,7 +110,7 @@ export async function inviteVendor(
       actor,
       v.eventId,
       "quotes.request",
-      "You can't ask vendors for quotes on this booking.",
+      "You can't ask vendors for quotes on this event.",
     );
     const [event, vendor, fns] = await inSequence([
       tx.event.findUniqueOrThrow({
@@ -127,7 +127,7 @@ export async function inviteVendor(
       }),
     ]);
     if (["COMPLETED", "SETTLED", "CANCELLED"].includes(event.status))
-      throw new ConflictError("This booking is closed.");
+      throw new ConflictError("This event is closed.");
     if (!vendor)
       throw new ValidationError("Pick a vendor.", {
         vendorId: "Pick a vendor.",
@@ -138,8 +138,8 @@ export async function inviteVendor(
         { vendorId: "This vendor is not active." },
       );
     if (fns.length !== new Set(v.functionIds).size)
-      throw new ValidationError("Pick functions from this booking.", {
-        functionIds: "Pick functions from this booking.",
+      throw new ValidationError("Pick functions from this event.", {
+        functionIds: "Pick functions from this event.",
       });
     const categoryId =
       v.categoryId ??
@@ -161,7 +161,7 @@ export async function inviteVendor(
     });
     if (duplicate)
       throw new ConflictError(
-        `${vendor.companyName} is already on this booking for that work.`,
+        `${vendor.companyName} is already on this event for that work.`,
       );
 
     const reportingAt = v.reportingDate
@@ -221,7 +221,7 @@ export async function cancelJob(
       actor,
       job.eventId,
       "quotes.request",
-      "You can't change vendors on this booking.",
+      "You can't change vendors on this event.",
     );
     if (!["INVITED", "QUOTED", "APPROVED"].includes(job.status))
       throw new ConflictError(
@@ -353,7 +353,7 @@ export async function submitQuote(
           : "This job is not open for quotes.",
       );
     if (["COMPLETED", "SETTLED", "CANCELLED"].includes(job.event.status))
-      throw new ConflictError("This booking is closed.");
+      throw new ConflictError("This event is closed.");
 
     await withdrawWaitingQuotes(tx, job.id);
     const last = await tx.quotation.aggregate({
@@ -425,7 +425,7 @@ export async function submitQuote(
         type: "quote.received",
         title: `Quote received from ${job.vendor.companyName}`,
         body: `${job.scopeOfWork} · waiting for the hosts`,
-        link: `/bookings/${job.eventId}?tab=vendors`,
+        link: `/events/${job.eventId}?tab=vendors`,
         entityType: "quotation",
         entityId: quote.id,
       },
@@ -478,7 +478,7 @@ export async function declineJob(
       type: "job.declined",
       title: `${job.vendor.companyName} declined`,
       body: `${job.scopeOfWork} · ${why}`,
-      link: `/bookings/${job.eventId}?tab=vendors`,
+      link: `/events/${job.eventId}?tab=vendors`,
       entityType: "vendor_assignment",
       entityId: job.id,
     });
@@ -511,7 +511,7 @@ export async function issueWorkOrder(
       actor,
       job.eventId,
       "workOrders.issue",
-      "You can't issue work orders on this booking.",
+      "You can't issue work orders on this event.",
     );
     if (job.status !== "APPROVED")
       throw new ConflictError("A work order needs an approved quote first.");
@@ -599,7 +599,7 @@ export async function acceptWorkOrder(
       type: "workorder.accepted",
       title: `${job.vendor.companyName} accepted ${wo.number}`,
       body: job.scopeOfWork,
-      link: `/bookings/${job.eventId}?tab=vendors`,
+      link: `/events/${job.eventId}?tab=vendors`,
       entityType: "work_order",
       entityId: wo.id,
     });
@@ -664,7 +664,7 @@ export async function reportProgress(
           type: "job.delivered",
           title: `${job.vendor.companyName}: work done`,
           body: `${job.scopeOfWork} · please check and sign off`,
-          link: `/bookings/${job.eventId}?tab=vendors`,
+          link: `/events/${job.eventId}?tab=vendors`,
           entityType: "vendor_assignment",
           entityId: job.id,
         },
@@ -698,7 +698,7 @@ export async function signOffJob(
       actor,
       job.eventId,
       "proof.review",
-      "You can't sign off vendor work on this booking.",
+      "You can't sign off vendor work on this event.",
     );
     if (job.status !== "DELIVERED")
       throw new ConflictError(

@@ -186,7 +186,7 @@ export function AnnouncementForm({ audiences, bookings }: { audiences: { value: 
     >
       <div className="grid gap-2.5 sm:grid-cols-2">
         <SelectField label="To" name="audience" value={audience} onChange={(e) => setAudience(e.target.value)} options={audiences} />
-        {needsBooking && <SelectField label="Booking" name="eventId" options={[{ value: "", label: "Pick…" }, ...bookings.map((b) => ({ value: b.id, label: b.name }))]} error={fe.eventId} />}
+        {needsBooking && <SelectField label="Event" name="eventId" options={[{ value: "", label: "Pick…" }, ...bookings.map((b) => ({ value: b.id, label: b.name }))]} error={fe.eventId} />}
       </div>
       <Field label="Title" name="title" placeholder="Sangeet: report at gate 2" error={fe.title} maxLength={120} />
       <div className="flex flex-col gap-1">

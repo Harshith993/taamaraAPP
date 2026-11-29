@@ -71,7 +71,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">Money</h1>
-        <p className="mt-1 text-[15px] text-ink-quiet">Across every booking. Client amounts are before GST; vendor costs include the GST on their invoices.</p>
+        <p className="mt-1 text-[15px] text-ink-quiet">Across every event. Client amounts are before GST; vendor costs include the GST on their invoices.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
@@ -101,13 +101,13 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           </span>
         }
       >
-        <p className="px-3.5 pt-2.5 text-[13px] text-ink-quiet">Bookings count in the month of their first day. Received and paid out are by payment date. Office expenses are approved expenses not tied to a booking.</p>
+        <p className="px-3.5 pt-2.5 text-[13px] text-ink-quiet">Events count in the month of their first day. Received and paid out are by payment date. Office expenses are approved expenses not tied to an event.</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse text-[13.5px]" aria-label={`Monthly profit and loss, FY ${fyLabel(fy)}`}>
             <thead>
               <tr className="label-mono border-b border-line text-left text-[11px] text-ink-quiet">
                 <th scope="col" className="px-3.5 py-2 font-semibold">Month</th>
-                <th scope="col" className="px-3 py-2 text-right font-semibold">Bookings</th>
+                <th scope="col" className="px-3 py-2 text-right font-semibold">Events</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Billed</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Costs</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Margin</th>
@@ -173,7 +173,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
                       {p.party} · <span className="font-mono">{formatINR(p.amount)}</span>
                     </span>
                     <span className="text-[12.5px] text-ink-quiet">
-                      {p.event ? <Link href={`/bookings/${p.event.id}?tab=money`}>{p.event.name}</Link> : "No booking"}
+                      {p.event ? <Link href={`/events/${p.event.id}?tab=money`}>{p.event.name}</Link> : "No event"}
                       {p.invoice ? ` · ${p.invoice}` : ""}
                       {p.approvedAt ? ` · approved ${formatDate(p.approvedAt, { day: "numeric", month: "short" })}` : ""}
                     </span>
@@ -237,12 +237,12 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         </Panel>
       )}
 
-      <Panel title="By booking">
+      <Panel title="By event">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] border-collapse text-[13.5px]">
             <thead>
               <tr className="label-mono border-b border-line text-left text-[11px] text-ink-quiet">
-                <th scope="col" className="px-3.5 py-2 font-semibold">Booking</th>
+                <th scope="col" className="px-3.5 py-2 font-semibold">Event</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Billed</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Received</th>
                 <th scope="col" className="px-3 py-2 text-right font-semibold">Still owed</th>
@@ -255,7 +255,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
               {m.bookings.map((b) => (
                 <tr key={b.id} className="border-b border-rule-soft last:border-b-0">
                   <td className="px-3.5 py-2.5">
-                    <Link href={`/bookings/${b.id}?tab=money`} className="font-bold">
+                    <Link href={`/events/${b.id}?tab=money`} className="font-bold">
                       {b.name}
                     </Link>
                     <span className="block text-[12px] text-ink-quiet">

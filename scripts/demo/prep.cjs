@@ -7,7 +7,7 @@ const SCOPE = "Sunrise shoot lighting";
 
 async function bookingUrl() {
   const [row] = await query("SELECT id FROM events WHERE name = $1", [BOOKING]);
-  return `${BASE}/bookings/${row.id}`;
+  return `${BASE}/events/${row.id}`;
 }
 
 async function as(login, fn) {

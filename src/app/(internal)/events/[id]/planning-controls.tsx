@@ -82,7 +82,7 @@ export function DetailsEditor({ eventId, initial, categories }: { eventId: strin
         >
           {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Booking name" name="name" defaultValue={initial.name} error={fe.name} />
+            <Field label="Event name" name="name" defaultValue={initial.name} error={fe.name} />
             <SelectField label="Type of event" name="categoryId" defaultValue={initial.categoryId} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
             <SelectField label="Status" name="status" defaultValue={STATUS_OPTIONS.some((o) => o.value === initial.status) ? initial.status : "PLANNING"} options={STATUS_OPTIONS} />
             <Field label="Expected guests" name="expectedGuests" inputMode="numeric" defaultValue={initial.expectedGuests ?? ""} error={fe.expectedGuests} />
@@ -92,7 +92,7 @@ export function DetailsEditor({ eventId, initial, categories }: { eventId: strin
             <textarea name="description" rows={3} defaultValue={initial.description ?? ""} className="rounded-xl border border-line bg-paper px-3 py-2 text-[15px]" />
           </label>
           <label className="flex min-h-11 items-center gap-2 text-[14px]">
-            <input type="checkbox" name="share" defaultChecked={initial.shareHostContactWithVendors} className="h-5 w-5 accent-plum" /> Vendors on this booking can see the host&apos;s name and phone
+            <input type="checkbox" name="share" defaultChecked={initial.shareHostContactWithVendors} className="h-5 w-5 accent-plum" /> Vendors on this event can see the host&apos;s name and phone
           </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={pending}>
@@ -210,7 +210,7 @@ export function CancelBooking({ eventId }: { eventId: string }) {
   const { result, pending, run } = useRun();
   const [reason, setReason] = useState("");
   return (
-    <Toggle label="Cancel booking" variant="ghost">
+    <Toggle label="Cancel event" variant="ghost">
       {(close) => (
         <div className={FORM}>
           <label className="flex flex-col gap-1">
@@ -221,7 +221,7 @@ export function CancelBooking({ eventId }: { eventId: string }) {
           {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
           <div className="flex gap-2">
             <Button type="button" variant="danger" disabled={pending || !reason.trim()} onClick={() => run(() => cancelBookingAction(eventId, reason), close)}>
-              {pending ? "Saving…" : "Cancel booking"}
+              {pending ? "Saving…" : "Cancel event"}
             </Button>
             <Button type="button" variant="secondary" onClick={close}>
               Keep it
@@ -293,7 +293,7 @@ export function ScheduleEditor({ eventId, item, functions, defaultDate }: { even
           {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
             <Field className="col-span-2 lg:col-span-3" label="What happens" name="title" defaultValue={item?.title} placeholder="Baraat arrives at the gate" error={fe.title} />
-            <SelectField className="lg:col-span-2" label="Function" name="functionId" value={fnId} onChange={(e) => setFnId(e.target.value)} options={[...functions.map((f) => ({ value: f.id, label: f.name })), { value: "", label: "Whole booking" }]} />
+            <SelectField className="lg:col-span-2" label="Function" name="functionId" value={fnId} onChange={(e) => setFnId(e.target.value)} options={[...functions.map((f) => ({ value: f.id, label: f.name })), { value: "", label: "Whole event" }]} />
             <SelectField label="Kind" name="type" defaultValue={item?.type ?? "OTHER"} options={ITEM_TYPES} />
             <Field label="Day" name="date" type="date" key={fnDate} defaultValue={item?.date ?? fnDate} error={fe.date} />
             <Field label="Time" name="time" type="time" defaultValue={item?.time} error={fe.time} />
@@ -393,7 +393,7 @@ export function RequirementEditor({ eventId, req, functions, categories, jobs }:
             <Field className="col-span-2" label="What is needed" name="title" defaultValue={req?.title} placeholder="Generator backup, 125 kVA" error={fe.title} />
             <Field label="How many" name="quantity" inputMode="decimal" defaultValue={req?.quantity ?? ""} />
             <Field label="Unit" name="unit" defaultValue={req?.unit ?? ""} placeholder="set" />
-            <SelectField label="Function" name="functionId" defaultValue={req?.functionId ?? ""} options={[{ value: "", label: "Whole booking" }, ...functions.map((f) => ({ value: f.id, label: f.name }))]} />
+            <SelectField label="Function" name="functionId" defaultValue={req?.functionId ?? ""} options={[{ value: "", label: "Whole event" }, ...functions.map((f) => ({ value: f.id, label: f.name }))]} />
             <SelectField label="Department" name="vendorCategoryId" defaultValue={req?.vendorCategoryId ?? ""} options={[{ value: "", label: "Any" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
             <SelectField label="Asked by" name="source" defaultValue={req?.source ?? "INTERNAL"} options={[{ value: "INTERNAL", label: "Our team" }, { value: "CLIENT", label: "The client" }]} />
             <SelectField label="State" name="status" defaultValue={req?.status ?? "OPEN"} options={[{ value: "OPEN", label: "Open" }, { value: "QUOTING", label: "Being quoted" }, { value: "COVERED", label: "Covered" }, { value: "DROPPED", label: "Dropped" }]} />

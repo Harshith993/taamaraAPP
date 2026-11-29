@@ -94,9 +94,9 @@ export async function giveAdvance(db: Db, actor: Actor, input: AdvanceInput, met
     if (v.eventId) {
       await assertBookingOpen(tx, v.eventId);
       const ev = await tx.event.findUnique({ where: { id: v.eventId }, select: { name: true, status: true, members: { where: { userId: holder.id }, select: { userId: true } } } });
-      if (!ev) throw new ValidationError("Pick a booking.", { eventId: "Pick a booking." });
-      if (ev.status === "CANCELLED") throw new ConflictError("This booking is cancelled.");
-      if (!ev.members.length) throw new ValidationError(`${holder.name} isn't on the team for ${ev.name}.`, { holderId: "Pick someone on the booking's team." });
+      if (!ev) throw new ValidationError("Pick an event.", { eventId: "Pick an event." });
+      if (ev.status === "CANCELLED") throw new ConflictError("This event is cancelled.");
+      if (!ev.members.length) throw new ValidationError(`${holder.name} isn't on the team for ${ev.name}.`, { holderId: "Pick someone on the event's team." });
       eventName = ev.name;
     }
     const now = new Date();

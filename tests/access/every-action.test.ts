@@ -506,7 +506,7 @@ const EXEMPT: Record<string, string> = {
   assertEventAccess: "the check itself (tests/access/policy.test.ts)",
   // Lists and counts filter by the policy layer rather than refusing; their filters are tested in
   // tests/access/policy.test.ts and the feature tests.
-  globalSearch: "filtered list (bookings by eventWhere, vendors and crew only with their view permission)",
+  globalSearch: "filtered list (events by eventWhere, vendors and crew only with their view permission)",
   listBookings: "filtered list",
   pickableClients: "filtered list",
   monthCalendar: "filtered list",
@@ -517,7 +517,7 @@ const EXEMPT: Record<string, string> = {
   listInvoices: "filtered list",
   invoicesToCheckCount: "filtered count",
   listExpenses: "filtered list",
-  equipmentBookings: "filtered list (bookings the person can book equipment out to)",
+  equipmentBookings: "filtered list (events the person can book equipment out to)",
   listAdvances: "filtered list (cashAdvanceWhere; tests/advances.test.ts)",
   spendableAdvances: "the holder's own advances only",
   decideAdvance: "runs inside decideApproval, which is tested here",

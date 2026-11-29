@@ -87,11 +87,11 @@ export async function openChannel(db: Db, actor: Actor, input: z.input<typeof op
   if (actor.accountType === "VENDOR" && v.vendorId && !actor.vendorIds.includes(v.vendorId)) throw new NotFoundError("That conversation");
   return db.$transaction(async (tx) => {
     const event = await tx.event.findUnique({ where: { id: v.eventId }, select: { name: true } });
-    if (!event) throw new NotFoundError("That booking");
+    if (!event) throw new NotFoundError("That event");
     let name: string;
     if (v.type === "VENDOR_THREAD") {
       const job = await tx.vendorAssignment.findFirst({ where: { eventId: v.eventId, vendorId: v.vendorId, status: LIVE_JOB }, select: { vendor: { select: { companyName: true } } } });
-      if (!job) throw new ConflictError("This vendor has no job on the booking.");
+      if (!job) throw new ConflictError("This vendor has no job on the event.");
       name = `${job.vendor.companyName} · ${event.name}`;
     } else name = `${v.type === "CREW" ? "Crew" : "Team"} · ${event.name}`;
     // One conversation of each kind per booking (and vendor): serialise concurrent starts.

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { signOutAction } from "@/app/actions/auth";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { LotusBadge, PetalStripe } from "@/components/brand";
-import { DoneToggle } from "@/app/(internal)/bookings/[id]/planning-controls";
+import { DoneToggle } from "@/app/(internal)/events/[id]/planning-controls";
 import { NotificationBell } from "@/components/notifications";
 import { db } from "@/lib/db";
 import { formatCalendarDate, formatTime } from "@/lib/format";
@@ -73,7 +73,7 @@ export default async function EventDayPage({ searchParams }: { searchParams: Pro
         {data.bookings.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
             <p className="font-condensed text-[36px]">Nothing scheduled</p>
-            <p className="max-w-prose text-[15px] text-[#CDB8C4]">When a booking you run has a function, its run sheet, crew and vendors appear here on the day.</p>
+            <p className="max-w-prose text-[15px] text-[#CDB8C4]">When an event you run has a function, its run sheet, crew and vendors appear here on the day.</p>
           </div>
         )}
 
@@ -105,8 +105,8 @@ export default async function EventDayPage({ searchParams }: { searchParams: Pro
                     )}
                   </p>
                 </div>
-                <Link href={`/bookings/${b.id}`} className="font-mono text-[12px] font-semibold tracking-[0.06em] text-night-plum uppercase">
-                  Booking →
+                <Link href={`/events/${b.id}`} className="font-mono text-[12px] font-semibold tracking-[0.06em] text-night-plum uppercase">
+                  Event →
                 </Link>
               </div>
 
@@ -242,7 +242,7 @@ export default async function EventDayPage({ searchParams }: { searchParams: Pro
                       {b.tasks.length === 0 && <li className="px-3.5 py-4 text-[14px] text-[#CDB8C4]">Nothing due.</li>}
                     </ul>
                     {b.tasks.length > 0 && (
-                      <Link href={`/bookings/${b.id}?tab=tasks`} className="block border-t-2 border-night-rule px-3.5 py-2 font-mono text-[12px] font-semibold tracking-[0.06em] text-night-plum uppercase">
+                      <Link href={`/events/${b.id}?tab=tasks`} className="block border-t-2 border-night-rule px-3.5 py-2 font-mono text-[12px] font-semibold tracking-[0.06em] text-night-plum uppercase">
                         Update tasks →
                       </Link>
                     )}

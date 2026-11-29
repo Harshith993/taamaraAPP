@@ -23,9 +23,9 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
     // 1. Accountant prepares the payment from the booking's Money tab
     {
       const { ctx, page } = await signIn("accounts@demo.taamara.in");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: "Aditi & Karan" }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       moneyUrl = `${page.url().split("?")[0]}?tab=money`;
       await page.goto(moneyUrl);
       const row = page.locator("li li", { hasText: invNo }).first();
@@ -40,7 +40,7 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
     {
       const { ctx, page } = await signIn("98000 00006");
       await page.goto(moneyUrl.replace("tab=money", "tab=crew"));
-      check("supervisors have no Money tab", (await page.locator('nav[aria-label="Booking sections"] a', { hasText: "Money" }).count()) === 0);
+      check("supervisors have no Money tab", (await page.locator('nav[aria-label="Event sections"] a', { hasText: "Money" }).count()) === 0);
       const row = page.locator("li", { hasText: "Arjun Prajapat" }).first();
       await row.getByRole("button", { name: "Extra / deduction" }).click();
       await row.locator('input[name="amount"]').fill("200");

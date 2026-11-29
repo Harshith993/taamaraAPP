@@ -38,19 +38,19 @@ const ALL_OR_OWN = ["ALL", "OWN"] as const;
 
 export const PERMISSIONS = [
   // Bookings & planning
-  { key: "bookings.view", group: "Bookings & planning", label: "See bookings and functions", scopes: ALL_OR_ASSIGNED, accountTypes: ANYONE },
-  { key: "bookings.create", group: "Bookings & planning", label: "Create bookings", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "bookings.edit", group: "Bookings & planning", label: "Edit booking details and functions", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
-  { key: "bookings.assignTeam", group: "Bookings & planning", label: "Assign managers and supervisors", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "bookings.cancel", group: "Bookings & planning", label: "Cancel bookings", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "bookings.delete", group: "Bookings & planning", label: "Delete bookings with no money recorded", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "schedule.view", group: "Bookings & planning", label: "See the schedule and run sheet", scopes: ALL_SCOPES, accountTypes: ANYONE },
-  { key: "schedule.edit", group: "Bookings & planning", label: "Edit the schedule and run sheet", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
-  { key: "eventDay.run", group: "Bookings & planning", label: "Run the event day (night mode, tick off the run sheet)", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
-  { key: "requirements.view", group: "Bookings & planning", label: "See requirements per function", scopes: ALL_SCOPES, accountTypes: STAFF_AND_VENDORS },
-  { key: "requirements.edit", group: "Bookings & planning", label: "Edit requirements", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
-  { key: "clients.view", group: "Bookings & planning", label: "See client contact details", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
-  { key: "clients.edit", group: "Bookings & planning", label: "Add and edit clients", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "bookings.view", group: "Events & planning", label: "See events and functions", scopes: ALL_OR_ASSIGNED, accountTypes: ANYONE },
+  { key: "bookings.create", group: "Events & planning", label: "Create events", scopes: ONLY_ALL, accountTypes: INTERNAL },
+  { key: "bookings.edit", group: "Events & planning", label: "Edit event details and functions", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "bookings.assignTeam", group: "Events & planning", label: "Assign managers and supervisors", scopes: ONLY_ALL, accountTypes: INTERNAL },
+  { key: "bookings.cancel", group: "Events & planning", label: "Cancel events", scopes: ONLY_ALL, accountTypes: INTERNAL },
+  { key: "bookings.delete", group: "Events & planning", label: "Delete events with no money recorded", scopes: ONLY_ALL, accountTypes: INTERNAL },
+  { key: "schedule.view", group: "Events & planning", label: "See the schedule and run sheet", scopes: ALL_SCOPES, accountTypes: ANYONE },
+  { key: "schedule.edit", group: "Events & planning", label: "Edit the schedule and run sheet", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "eventDay.run", group: "Events & planning", label: "Run the event day (night mode, tick off the run sheet)", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "requirements.view", group: "Events & planning", label: "See requirements per function", scopes: ALL_SCOPES, accountTypes: STAFF_AND_VENDORS },
+  { key: "requirements.edit", group: "Events & planning", label: "Edit requirements", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "clients.view", group: "Events & planning", label: "See client contact details", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "clients.edit", group: "Events & planning", label: "Add and edit clients", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
 
   // Tasks
   { key: "tasks.create", group: "Tasks", label: "Create and assign tasks", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
@@ -79,18 +79,18 @@ export const PERMISSIONS = [
   { key: "crew.view", group: "Crew", label: "See the crew directory", scopes: ALL_OR_OWN, accountTypes: STAFF_AND_CREW },
   { key: "crew.create", group: "Crew", label: "Register crew", scopes: ONLY_ALL, accountTypes: INTERNAL },
   { key: "crew.edit", group: "Crew", label: "Edit crew details", scopes: ALL_OR_OWN, accountTypes: STAFF_AND_CREW },
-  { key: "crew.assign", group: "Crew", label: "Assign crew to bookings and shifts", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "crew.assign", group: "Crew", label: "Assign crew to events and shifts", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
   { key: "crew.pay.view", group: "Crew", label: "See per-event pay", scopes: ALL_SCOPES, accountTypes: STAFF_AND_CREW, financial: true },
 
   // Equipment (D58)
   { key: "equipment.view", group: "Equipment", label: "See the equipment register", scopes: ONLY_ALL, accountTypes: INTERNAL },
   { key: "equipment.manage", group: "Equipment", label: "Add and edit equipment, settle missing or damaged items", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "equipment.book", group: "Equipment", label: "Book equipment out to bookings and check it out and in", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "equipment.book", group: "Equipment", label: "Book equipment out to events and check it out and in", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
 
   // Money
   { key: "finance.company", group: "Money", label: "See company revenue, expenses and P&L", scopes: ONLY_ALL, accountTypes: INTERNAL, financial: true },
   { key: "finance.billing", group: "Money", label: "See client billing and margin", scopes: ONLY_ALL, accountTypes: INTERNAL, financial: true },
-  { key: "finance.budget", group: "Money", label: "See booking budgets (costs)", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL, financial: true },
+  { key: "finance.budget", group: "Money", label: "See event budgets (costs)", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL, financial: true },
   { key: "expenses.record", group: "Money", label: "Record expenses with receipts", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL, financial: true },
   { key: "payments.recordIn", group: "Money", label: "Record client payments", scopes: ONLY_ALL, accountTypes: INTERNAL, financial: true },
   { key: "invoices.client", group: "Money", label: "Create client invoices", scopes: ONLY_ALL, accountTypes: INTERNAL, financial: true },
@@ -101,10 +101,10 @@ export const PERMISSIONS = [
   { key: "reports.finance", group: "Money", label: "Financial reports and exports", scopes: ONLY_ALL, accountTypes: INTERNAL, financial: true },
 
   // Documents & communication
-  { key: "documents.view", group: "Documents & communication", label: "See booking documents", scopes: ALL_SCOPES, accountTypes: ANYONE },
+  { key: "documents.view", group: "Documents & communication", label: "See event documents", scopes: ALL_SCOPES, accountTypes: ANYONE },
   { key: "documents.upload", group: "Documents & communication", label: "Upload documents", scopes: ALL_SCOPES, accountTypes: ANYONE },
   { key: "documents.confidential", group: "Documents & communication", label: "See host-only documents", scopes: ONLY_ALL, accountTypes: INTERNAL },
-  { key: "chat.booking", group: "Documents & communication", label: "Booking team chat", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
+  { key: "chat.booking", group: "Documents & communication", label: "Event team chat", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
   { key: "chat.direct", group: "Documents & communication", label: "Direct threads", scopes: ALL_SCOPES, accountTypes: ANYONE },
   { key: "announcements.send", group: "Documents & communication", label: "Send announcements", scopes: ALL_OR_ASSIGNED, accountTypes: INTERNAL },
 
@@ -149,7 +149,7 @@ export interface RoleDef {
 
 export const ROLES: Record<RoleKey, RoleDef> = {
   OWNER: { key: "OWNER", name: "Host", description: "The host and co-host (founder and co-founder). Full access to everything; cannot be restricted.", accountType: "INTERNAL", isOwner: true, editable: false },
-  EVENT_MANAGER: { key: "EVENT_MANAGER", name: "Event Manager", description: "Runs the bookings assigned to them. Never sees client billing or margin.", accountType: "INTERNAL", isOwner: false, editable: true },
+  EVENT_MANAGER: { key: "EVENT_MANAGER", name: "Event Manager", description: "Runs the events assigned to them. Never sees client billing or margin.", accountType: "INTERNAL", isOwner: false, editable: true },
   ACCOUNTANT: { key: "ACCOUNTANT", name: "Accountant", description: "The outside accountant: client billing, vendor invoices, payments, expenses and exports. Money only; no chats, crew personal details or photos.", accountType: "INTERNAL", isOwner: false, editable: true },
   SUPERVISOR: { key: "SUPERVISOR", name: "Supervisor", description: "On site on event days: run sheet, crew, proof review.", accountType: "INTERNAL", isOwner: false, editable: true },
   VENDOR: { key: "VENDOR", name: "Vendor", description: "Sees only their own jobs, quotes, invoices and payments.", accountType: "VENDOR", isOwner: false, editable: false },

@@ -56,8 +56,8 @@ export async function createTask(db: Db, actor: Actor, input: CreateTaskInput, m
     if (actor.accountType !== "INTERNAL") throw new ForbiddenError("You can't add tasks.");
     assertCan(actor, "tasks.create", "You can't add tasks.");
     await assertEventAccess(tx, actor, v.eventId, "tasks.create");
-    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId: v.eventId } }))) throw new ValidationError("Pick a function from this booking.", { functionId: "Pick a function from this booking." });
-    if (v.assigneeId && !(await assignableForBooking(tx, v.eventId)).some((p) => p.id === v.assigneeId)) throw new ValidationError("Pick someone on this booking.", { assigneeId: "Pick someone on this booking." });
+    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId: v.eventId } }))) throw new ValidationError("Pick a function from this event.", { functionId: "Pick a function from this event." });
+    if (v.assigneeId && !(await assignableForBooking(tx, v.eventId)).some((p) => p.id === v.assigneeId)) throw new ValidationError("Pick someone on this event.", { assigneeId: "Pick someone on this event." });
     const dueAt = v.dueDate ? new Date(`${v.dueDate}T${v.dueTime || "18:00"}:00${IST}`) : null;
     const event = await tx.event.findUniqueOrThrow({ where: { id: v.eventId }, select: { name: true } });
     const task = await tx.task.create({
@@ -85,7 +85,7 @@ export async function createTask(db: Db, actor: Actor, input: CreateTaskInput, m
           type: "task.assigned",
           title: `New task: ${v.title}`,
           body: `${event.name}${dueAt ? ` · by ${formatTime(dueAt)}, ${formatDate(dueAt)}` : ""}${v.needsProof ? " · needs a photo" : ""}`,
-          link: assignee.accountType === "LABOUR" ? "/crew" : `/bookings/${v.eventId}?tab=tasks`,
+          link: assignee.accountType === "LABOUR" ? "/crew" : `/events/${v.eventId}?tab=tasks`,
           entityType: "task",
           entityId: task.id,
         },
@@ -108,7 +108,7 @@ async function loadTask(tx: DbTx, actor: Actor, taskId: string) {
 
 function taskLink(task: { eventId: string | null }, accountType?: string) {
   if (accountType === "LABOUR") return "/crew";
-  return task.eventId ? `/bookings/${task.eventId}?tab=tasks` : "/home";
+  return task.eventId ? `/events/${task.eventId}?tab=tasks` : "/home";
 }
 
 export type TaskMove = "start" | "done";
@@ -147,7 +147,7 @@ export async function reviewTask(db: Db, actor: Actor, taskId: string, input: z.
     if (actor.accountType !== "INTERNAL") throw new ForbiddenError("Only the team signs tasks off.");
     assertCan(actor, "tasks.approve", "You can't sign tasks off.");
     const task = await loadTask(tx, actor, taskId);
-    if (!task.eventId) throw new ConflictError("Only tasks on a booking are signed off here.");
+    if (!task.eventId) throw new ConflictError("Only tasks on an event are signed off here.");
     await assertEventAccess(tx, actor, task.eventId, "tasks.approve");
     if (task.status !== "UNDER_REVIEW") throw new ConflictError("This task isn't waiting to be checked.");
     if (task.assigneeId === actor.userId && !actor.isOwner) throw new ForbiddenError("Someone else should sign off your own task.");

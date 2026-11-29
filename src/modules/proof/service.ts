@@ -83,13 +83,13 @@ async function resolveTarget(tx: DbTx, actor: Actor, kind: ProofTargetKind, id: 
       where: { id },
       include: { worker: { select: { name: true } }, event: { select: { name: true } }, shifts: { select: { functionId: true, date: true, reportAt: true }, orderBy: { reportAt: "asc" } } },
     });
-    if (!a) throw new NotFoundError("That booking");
+    if (!a) throw new NotFoundError("That event");
     if (actor.accountType === "LABOUR") {
-      if (actor.workerId !== a.workerId) throw new NotFoundError("That booking");
+      if (actor.workerId !== a.workerId) throw new NotFoundError("That event");
     } else if (staff) {
       if (scope !== "ALL") await assertEventAccess(tx, actor, a.eventId, "proof.upload");
-    } else throw new NotFoundError("That booking");
-    if (!CREW_STAGES_FOR_PROOF.includes(a.status)) throw new ConflictError("This booking is closed for proof.");
+    } else throw new NotFoundError("That event");
+    if (!CREW_STAGES_FOR_PROOF.includes(a.status)) throw new ConflictError("This event is closed for proof.");
     // The function of today's shift (or the nearest one), so the proof lands on the right function.
     const nearest = nearestBy(a.shifts, (s) => s.reportAt);
     return {
@@ -110,7 +110,7 @@ async function resolveTarget(tx: DbTx, actor: Actor, kind: ProofTargetKind, id: 
       await assertEventAccess(tx, actor, task.eventId, "proof.upload");
     }
   }
-  if (!task.eventId || !task.event) throw new ConflictError("Proof can only be added to tasks on a booking.");
+  if (!task.eventId || !task.event) throw new ConflictError("Proof can only be added to tasks on an event.");
   if (task.status === "CANCELLED") throw new ConflictError("This task was cancelled.");
   return { eventId: task.eventId, eventName: task.event.name, functionId: task.functionId, label: task.title, link: { taskId: task.id } };
 }
@@ -131,7 +131,7 @@ export async function addProof(db: Db, actor: Actor, input: AddProofInput, meta:
     let functionId = target.functionId;
     if (v.functionId) {
       const fn = await tx.eventFunction.count({ where: { id: v.functionId, eventId: target.eventId } });
-      if (!fn) throw new ValidationError("Pick a function from this booking.");
+      if (!fn) throw new ValidationError("Pick a function from this event.");
       functionId = v.functionId;
     }
 

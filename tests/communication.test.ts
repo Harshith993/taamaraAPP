@@ -53,11 +53,11 @@ afterAll(() => testDb.$disconnect());
 describe("announcements", () => {
   let id: string;
 
-  it("a manager sends one to the booking's crew, asking them to confirm", async () => {
+  it("a manager sends one to the event's crew, asking them to confirm", async () => {
     await expect(sendAnnouncement(testDb, manager, { audience: "ALL_STAFF", title: "Holiday", body: "Office closed" })).rejects.toThrow(/Only hosts/);
     await expect(sendAnnouncement(testDb, outsider, { audience: "BOOKING_CREW", eventId, title: "Gate 2", body: "Report at gate 2" })).rejects.toThrow(/access/);
     await expect(sendAnnouncement(testDb, vendor, { audience: "BOOKING_CREW", eventId, title: "Gate 2", body: "Report at gate 2" })).rejects.toThrow(/Only the team/);
-    await expect(sendAnnouncement(testDb, manager, { audience: "BOOKING_CREW", title: "Gate 2", body: "Report at gate 2" })).rejects.toThrow(/Pick the booking/);
+    await expect(sendAnnouncement(testDb, manager, { audience: "BOOKING_CREW", title: "Gate 2", body: "Report at gate 2" })).rejects.toThrow(/Pick the event/);
     const r = await sendAnnouncement(testDb, manager, { audience: "BOOKING_CREW", eventId, title: "Haldi: report at gate 2", body: "By 9 am, yellow T-shirts.", needsAck: true });
     id = r.id;
     expect(r.recipients).toBe(1);
@@ -89,7 +89,7 @@ describe("announcements", () => {
 describe("chat", () => {
   let team: string, thread: string, crewChat: string;
 
-  it("the booking team chat is for the team; owners can join; others can't", async () => {
+  it("the event team chat is for the team; owners can join; others can't", async () => {
     team = await openChannel(testDb, manager, { type: "BOOKING_TEAM", eventId });
     expect(await openChannel(testDb, supervisor, { type: "BOOKING_TEAM", eventId })).toBe(team);
     expect(await openChannel(testDb, owner, { type: "BOOKING_TEAM", eventId })).toBe(team);
@@ -108,7 +108,7 @@ describe("chat", () => {
     expect((await listChannels(testDb, vendor)).map((c) => c.id)).toEqual([thread]);
   });
 
-  it("the crew chat is for the team and crew on the booking", async () => {
+  it("the crew chat is for the team and crew on the event", async () => {
     crewChat = await openChannel(testDb, crew, { type: "CREW", eventId });
     expect(await openChannel(testDb, supervisor, { type: "CREW", eventId })).toBe(crewChat);
     await expect(readThread(testDb, otherCrew, crewChat)).rejects.toThrow(/not found/);
@@ -152,7 +152,7 @@ describe("chat", () => {
     await expect(deleteMessage(testDb, crew, id)).rejects.toThrow(/first 15 minutes/);
   });
 
-  it("someone taken off the booking loses access at once", async () => {
+  it("someone taken off the event loses access at once", async () => {
     await testDb.crewAssignment.updateMany({ where: { eventId, worker: { userId: crew.userId } }, data: { status: "CANCELLED" } });
     await expect(readThread(testDb, crew, crewChat)).rejects.toThrow(/not found/);
     expect(await listChannels(testDb, crew)).toHaveLength(0);

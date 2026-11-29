@@ -41,7 +41,7 @@ beforeAll(async () => {
 });
 afterAll(() => testDb.$disconnect());
 
-describe("booking documents", () => {
+describe("event documents", () => {
   it("each level reaches exactly the right people", async () => {
     await addDocument(testDb, owner, { eventId, title: "Client contract", kind: "CONTRACT", visibility: "OWNER_ONLY", fileId: await doc(owner) });
     await addDocument(testDb, manager, { eventId, title: "Run of show notes", kind: "PLAN", visibility: "BOOKING_TEAM", fileId: await doc(manager) });
@@ -67,10 +67,10 @@ describe("booking documents", () => {
     expect((await listDocuments(testDb, vendor, eventId))[0].sharedWith).toEqual([]);
   });
 
-  it("refuses owner-only from non-owners, sharing with vendors not on the booking, and strangers", async () => {
+  it("refuses owner-only from non-owners, sharing with vendors not on the event, and strangers", async () => {
     await expect(addDocument(testDb, manager, { eventId, title: "Margins", kind: "OTHER", visibility: "OWNER_ONLY", fileId: await doc(manager) })).rejects.toThrow(/Only hosts/);
     const stranger = await testDb.vendor.create({ data: { contactName: "x", companyName: "DC Stranger" } });
-    await expect(addDocument(testDb, manager, { eventId, title: "Layout", kind: "PLAN", visibility: "SHARED", shareVendorIds: [stranger.id], fileId: await doc(manager) })).rejects.toThrow(/only with vendors on this booking/);
+    await expect(addDocument(testDb, manager, { eventId, title: "Layout", kind: "PLAN", visibility: "SHARED", shareVendorIds: [stranger.id], fileId: await doc(manager) })).rejects.toThrow(/only with vendors on this event/);
     await expect(addDocument(testDb, manager, { eventId, title: "Layout", kind: "PLAN", visibility: "SHARED", fileId: await doc(manager) })).rejects.toThrow(/Pick who to share/);
     await expect(addDocument(testDb, otherManager, { eventId, title: "Layout", kind: "PLAN", visibility: "INTERNAL", fileId: await doc(otherManager) })).rejects.toThrow(/access/);
     await expect(addDocument(testDb, vendor, { eventId, title: "Layout", kind: "PLAN", visibility: "INTERNAL", fileId: await doc(vendor) })).rejects.toThrow(/Only the team/);
@@ -85,7 +85,7 @@ describe("booking documents", () => {
 });
 
 describe("calendar", () => {
-  it("shows each function on its day, only for bookings the person can see", async () => {
+  it("shows each function on its day, only for events the person can see", async () => {
     const cal = await monthCalendar(testDb, manager, "2026-12");
     expect(cal.days.get("2026-12-12")?.map((f) => f.eventName)).toContain("DC Wedding");
     expect(cal.prev).toBe("2026-11");

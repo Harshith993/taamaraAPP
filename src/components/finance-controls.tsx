@@ -269,14 +269,14 @@ export function SettleBooking({ eventId, ready }: { eventId: string; ready: bool
   if (!ready)
     return (
       <Button type="button" className="min-h-11 px-4 text-[12px]" disabled title="Clear the checklist first">
-        Settle booking
+        Settle event
       </Button>
     );
   return (
-    <Inline label="Settle booking" variant="primary">
+    <Inline label="Settle event" variant="primary">
       {(close) => (
         <>
-          <p className="text-[13.5px]">Settling makes this booking&apos;s figures final and locks its money: no new charges, payments, expenses, crew extras or vendor jobs. A host can reopen it with a reason.</p>
+          <p className="text-[13.5px]">Settling makes this event&apos;s figures final and locks its money: no new charges, payments, expenses, crew extras or vendor jobs. A host can reopen it with a reason.</p>
           <Field label="Note (optional)" name={`settle-${eventId}`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="All paid, books closed" />
           <span className="flex gap-1.5">
             <Button type="button" className="min-h-10 px-3 text-[11.5px]" disabled={pending} onClick={() => run(() => settleBookingAction(eventId, note), close)}>
@@ -304,7 +304,7 @@ export function ReopenBooking({ eventId }: { eventId: string }) {
           <Field label="Why reopen it?" name={`reopen-${eventId}`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Vendor sent a corrected invoice" error={fe.reason} />
           <span className="flex gap-1.5">
             <Button type="button" variant="danger" className="min-h-10 px-3 text-[11.5px]" disabled={pending || reason.trim().length < 5} onClick={() => run(() => reopenBookingAction(eventId, reason), close)}>
-              Reopen booking
+              Reopen event
             </Button>
             <Button type="button" variant="secondary" className="min-h-10 px-3 text-[11.5px]" onClick={close}>
               Keep settled

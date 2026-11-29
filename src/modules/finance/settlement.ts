@@ -43,7 +43,7 @@ export interface SettlementCheck {
 
 async function computeChecks(tx: DbTx, eventId: string) {
   const event = await tx.event.findUnique({ where: { id: eventId }, select: { id: true, name: true, code: true, status: true, settledAt: true, settledById: true, settlementSnapshot: true } });
-  if (!event) throw new NotFoundError("That booking");
+  if (!event) throw new NotFoundError("That event");
   const figures = (await bookingFigures(tx, [eventId])).get(eventId)!;
   const [jobs, crew, waitingPayments, expenses, approvals, advances] = await inSequence([
     tx.vendorAssignment.findMany({
@@ -74,10 +74,10 @@ async function computeChecks(tx: DbTx, eventId: string) {
     key: "completed",
     ok: event.status === "COMPLETED" || event.status === "SETTLED",
     level: "block",
-    label: "The booking is marked completed",
+    label: "The event is marked completed",
     details: event.status === "COMPLETED" || event.status === "SETTLED" ? [] : [`It is ${event.status.toLowerCase()}. Mark it completed once the last function is over.`],
   });
-  checks.push({ key: "charged", ok: figures.billed > 0, level: "warn", label: "The client has been charged", details: figures.billed > 0 ? [] : ["Nothing is charged to the client on this booking."] });
+  checks.push({ key: "charged", ok: figures.billed > 0, level: "warn", label: "The client has been charged", details: figures.billed > 0 ? [] : ["Nothing is charged to the client on this event."] });
 
   const balance = figures.due;
   checks.push({ key: "client", ok: balance <= TOLERANCE, level: "block", label: "The client has paid in full", details: balance > TOLERANCE ? [`The client still owes ${formatINR(balance, { decimals: true })} (with GST).`] : [] });
@@ -168,10 +168,10 @@ export const settleSchema = z.object({ note: z.string().trim().max(300).optional
 
 export async function settleBooking(db: Db, actor: Actor, eventId: string, input: z.input<typeof settleSchema> = {}, meta: RequestMeta = {}) {
   const v = parseInput(settleSchema, input);
-  if (actor.accountType !== "INTERNAL" || !actor.isOwner) throw new ForbiddenError("Only a host settles a booking.");
+  if (actor.accountType !== "INTERNAL" || !actor.isOwner) throw new ForbiddenError("Only a host settles an event.");
   return db.$transaction(async (tx) => {
     const r = await computeChecks(tx, eventId);
-    if (r.event.status === "SETTLED") throw new ConflictError("This booking is already settled.");
+    if (r.event.status === "SETTLED") throw new ConflictError("This event is already settled.");
     const blocking = r.checks.filter((c) => !c.ok && c.level === "block");
     if (!r.ready) throw new ConflictError(`Not ready to settle: ${blocking.map((c) => c.details[0] ?? c.label).join(" ")}`);
     const snapshot = { ...r.figures, note: v.note || null };
@@ -190,9 +190,9 @@ export async function settleBooking(db: Db, actor: Actor, eventId: string, input
       },
       meta,
     );
-    await notify(tx, await ownerUserIds(tx), { type: "booking.settled", title: `Settled: ${r.event.name}`, body: `Margin before tax ${formatINR(f.margin)}`, link: `/bookings/${eventId}?tab=money`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
+    await notify(tx, await ownerUserIds(tx), { type: "booking.settled", title: `Settled: ${r.event.name}`, body: `Margin before tax ${formatINR(f.margin)}`, link: `/events/${eventId}?tab=money`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
     // The booking team hears it is closed, without the figures (D11).
-    await notify(tx, await bookingTeamUserIds(tx, eventId, ["MANAGER"]), { type: "booking.settled", title: `${r.event.name} is settled and closed`, link: `/bookings/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
+    await notify(tx, await bookingTeamUserIds(tx, eventId, ["MANAGER"]), { type: "booking.settled", title: `${r.event.name} is settled and closed`, link: `/events/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
     return { figures: f };
   });
 }
@@ -201,13 +201,13 @@ export const reopenSchema = z.object({ reason: z.string().trim().min(5, "Say why
 
 export async function reopenBooking(db: Db, actor: Actor, eventId: string, input: z.input<typeof reopenSchema>, meta: RequestMeta = {}) {
   const v = parseInput(reopenSchema, input);
-  if (actor.accountType !== "INTERNAL" || !actor.isOwner) throw new ForbiddenError("Only a host reopens a settled booking.");
+  if (actor.accountType !== "INTERNAL" || !actor.isOwner) throw new ForbiddenError("Only a host reopens a settled event.");
   return db.$transaction(async (tx) => {
     const ev = await tx.event.findUnique({ where: { id: eventId }, select: { name: true, status: true, settlementSnapshot: true } });
-    if (!ev) throw new NotFoundError("That booking");
-    if (ev.status !== "SETTLED") throw new ConflictError("This booking isn't settled.");
+    if (!ev) throw new NotFoundError("That event");
+    if (ev.status !== "SETTLED") throw new ConflictError("This event isn't settled.");
     await tx.event.update({ where: { id: eventId }, data: { status: "COMPLETED", settledAt: null, settledById: null, settlementSnapshot: Prisma.DbNull } });
-    await recordAudit(tx, actor, { action: "reopen", entityType: "event", entityId: eventId, summary: `Reopened settled booking ${ev.name} · ${v.reason}`, financial: true, before: (ev.settlementSnapshot ?? undefined) as never }, meta);
-    await notify(tx, await ownerUserIds(tx), { type: "booking.reopened", title: `Reopened: ${ev.name}`, body: v.reason, link: `/bookings/${eventId}?tab=money`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
+    await recordAudit(tx, actor, { action: "reopen", entityType: "event", entityId: eventId, summary: `Reopened settled event ${ev.name} · ${v.reason}`, financial: true, before: (ev.settlementSnapshot ?? undefined) as never }, meta);
+    await notify(tx, await ownerUserIds(tx), { type: "booking.reopened", title: `Reopened: ${ev.name}`, body: v.reason, link: `/events/${eventId}?tab=money`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
   });
 }

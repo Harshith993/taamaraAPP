@@ -102,7 +102,7 @@ export function AddCrewForm({ eventId, workers, functions, seesPay }: { eventId:
       </div>
       {picked && (picked.unavailable || picked.busyElsewhere.length > 0 || picked.onThisBooking) && (
         <p className="text-[13px] font-semibold text-now">
-          {picked.onThisBooking ? `${picked.name} is already on this booking.` : picked.unavailable ? `${picked.name} has marked these days as unavailable.` : `${picked.name} is also booked for ${picked.busyElsewhere.join(", ")} that day.`}
+          {picked.onThisBooking ? `${picked.name} is already on this event.` : picked.unavailable ? `${picked.name} has marked these days as unavailable.` : `${picked.name} is also booked for ${picked.busyElsewhere.join(", ")} that day.`}
         </p>
       )}
       <fieldset className="flex flex-col gap-1.5">
@@ -126,7 +126,7 @@ export function AddCrewForm({ eventId, workers, functions, seesPay }: { eventId:
       </fieldset>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending || !workerId}>
-          {pending ? "Adding…" : "Add to booking"}
+          {pending ? "Adding…" : "Add to event"}
         </Button>
         <Button type="button" variant="secondary" disabled={pending} onClick={() => setOpen(false)}>
           Cancel

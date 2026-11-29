@@ -43,7 +43,7 @@ export async function NotificationList() {
       }
     >
       {items.length === 0 ? (
-        <EmptyState title="Nothing yet">Quotes, approvals, proof, bookings and reminders appear here.</EmptyState>
+        <EmptyState title="Nothing yet">Quotes, approvals, proof, events and reminders appear here.</EmptyState>
       ) : (
         <ul>
           {items.map((n) => (

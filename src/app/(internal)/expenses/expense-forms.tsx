@@ -55,7 +55,7 @@ export function ExpenseForm({ bookings, categories, allowNoBooking, today, advan
       <h3 className="label-mono text-[12.5px]">Record an expense</h3>
       {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <SelectField label="Booking" name="eventId" key={advance?.eventId ?? "any"} defaultValue={advance?.eventId ?? ""} error={fe.eventId} options={[...(allowNoBooking ? [{ value: "", label: "Company (no booking)" }] : [{ value: "", label: "Pick a booking…" }]), ...bookings.map((b) => ({ value: b.id, label: b.name }))]} />
+        <SelectField label="Event" name="eventId" key={advance?.eventId ?? "any"} defaultValue={advance?.eventId ?? ""} error={fe.eventId} options={[...(allowNoBooking ? [{ value: "", label: "Company (no event)" }] : [{ value: "", label: "Pick an event…" }]), ...bookings.map((b) => ({ value: b.id, label: b.name }))]} />
         <SelectField label="For" name="categoryId" error={fe.categoryId} options={[{ value: "", label: "Pick…" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
         <Field label="Amount ₹" name="amount" inputMode="decimal" error={fe.amount} hint={advance ? `Up to ₹${advance.left} from this advance` : undefined} />
         <Field className="sm:col-span-2" label="What was bought" name="description" placeholder="Tea and snacks for the crew" error={fe.description} />

@@ -72,12 +72,12 @@ const cookies = {};
 for (const [k, phone] of Object.entries({ ...viewers, ...uploaders })) cookies[k] = await signIn(phone);
 
 const PAGES = {
-  host: ["/home", `/bookings/${wedding.id}`, `/bookings/${wedding.id}?tab=money`, "/money", "/approvals", "/messages", "/calendar", "/proof"],
-  cohost: ["/home", "/money", `/bookings/${wedding.id}?tab=vendors`, "/proof"],
-  manager: ["/home", `/bookings/${wedding.id}`, `/bookings/${wedding.id}?tab=crew`, "/messages", "/event-day"],
-  manager2: ["/home", "/bookings", "/calendar"],
+  host: ["/home", `/events/${wedding.id}`, `/events/${wedding.id}?tab=money`, "/money", "/approvals", "/messages", "/calendar", "/proof"],
+  cohost: ["/home", "/money", `/events/${wedding.id}?tab=vendors`, "/proof"],
+  manager: ["/home", `/events/${wedding.id}`, `/events/${wedding.id}?tab=crew`, "/messages", "/event-day"],
+  manager2: ["/home", "/events", "/calendar"],
   accountant: ["/money", "/invoices", "/expenses"],
-  supervisor: ["/event-day", "/proof", `/bookings/${wedding.id}?tab=schedule`],
+  supervisor: ["/event-day", "/proof", `/events/${wedding.id}?tab=schedule`],
 };
 
 async function viewer(who) {

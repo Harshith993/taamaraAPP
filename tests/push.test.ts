@@ -7,7 +7,7 @@ import { makeUser, testDb } from "./support/factories";
 
 let a: Actor, b: Actor;
 const sub = (n: number) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/test-${Date.now()}-${n}`, keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } });
-const N = (userId: string) => ({ id: "n1", userId, type: "crew.assigned", title: "New booking: Aditi & Karan", body: "Stage decor", link: "/crew", user: { name: "x", email: "x@y.in", hasRealEmail: false, phoneNumber: null } });
+const N = (userId: string) => ({ id: "n1", userId, type: "crew.assigned", title: "New event: Aditi & Karan", body: "Stage decor", link: "/crew", user: { name: "x", email: "x@y.in", hasRealEmail: false, phoneNumber: null } });
 
 beforeAll(async () => {
   a = (await loadActor(testDb, (await makeUser({ name: "PU One", roleKey: "LABOUR", accountType: "LABOUR" })).id))!;
@@ -41,7 +41,7 @@ describe("web push (Phase 10)", () => {
     const driver = webPushDriver(testDb, { publicKey: "p", privateKey: "k", subject: "mailto:a@b.in", sender });
     await driver.deliver(N(a.userId));
     expect(sent).toHaveLength(1);
-    expect(JSON.parse(sent[0].payload)).toMatchObject({ title: "New booking: Aditi & Karan", body: "Stage decor", link: "/crew" });
+    expect(JSON.parse(sent[0].payload)).toMatchObject({ title: "New event: Aditi & Karan", body: "Stage decor", link: "/crew" });
     expect(await testDb.pushSubscription.count({ where: { endpoint: gone.endpoint } })).toBe(0);
   });
 

@@ -36,7 +36,7 @@ afterAll(() => testDb.$disconnect());
 describe("cash advances (D57)", () => {
   let advId: string;
 
-  it("a host gives cash to a manager on the booking at once; the manager is told", async () => {
+  it("a host gives cash to a manager on the event at once; the manager is told", async () => {
     await expect(giveAdvance(testDb, owner, { holderId: accountant.userId, amount: 1000, purpose: "Tea" })).rejects.toThrow(/manager or supervisor/);
     await expect(giveAdvance(testDb, owner, { holderId: otherManager.userId, eventId, amount: 1000, purpose: "Tea" })).rejects.toThrow(/isn't on the team/);
     await expect(giveAdvance(testDb, manager, { holderId: manager.userId, amount: 1000, purpose: "Tea" })).rejects.toThrow(/Only hosts and the accountant/);
@@ -65,7 +65,7 @@ describe("cash advances (D57)", () => {
     await expect(testDb.cashAdvance.update({ where: { id: r.id }, data: { purpose: "changed" } })).rejects.toThrow(/cannot be changed/);
   });
 
-  it("the holder spends from it with a bill, on its booking, never more than is left", async () => {
+  it("the holder spends from it with a bill, on its event, never more than is left", async () => {
     expect((await spendableAdvances(testDb, manager)).map((a) => a.id)).toEqual([advId]);
     await expect(spend(supervisor, advId, 100)).rejects.toThrow(/your own cash advances/);
     await expect(spend(manager, advId, 100, otherEventId)).rejects.toThrow(/That advance is for CA Wedding/);
@@ -83,7 +83,7 @@ describe("cash advances (D57)", () => {
     expect((await listAdvances(testDb, manager, { open: true }))[0].left).toBe(3800);
   });
 
-  it("an open advance stops the booking from being settled", async () => {
+  it("an open advance stops the event from being settled", async () => {
     const view = await settlementView(testDb, owner, eventId);
     const check = view!.checks.find((c) => c.key === "advances");
     expect(check?.ok).toBe(false);
@@ -110,7 +110,7 @@ describe("cash advances (D57)", () => {
     await expect(decideApproval(testDb, owner, req.id, "APPROVE", undefined)).rejects.toThrow(/other host/);
   });
 
-  it("the database keeps the ledger: no deleting, and nothing changes on a settled booking", async () => {
+  it("the database keeps the ledger: no deleting, and nothing changes on a settled event", async () => {
     await expect(testDb.cashAdvance.delete({ where: { id: advId } })).rejects.toThrow(/never deleted/);
     const ev = await makeEvent({ name: "CA Settled" });
     await testDb.event.update({ where: { id: ev.id }, data: { status: "SETTLED", settledAt: new Date() } });

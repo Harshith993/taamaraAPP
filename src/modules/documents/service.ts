@@ -23,7 +23,7 @@ import { notify, vendorUserIds } from "@/modules/notifications/notify";
 
 export const DOCUMENT_KINDS = ["CONTRACT", "PLAN", "DESIGN", "QUOTATION", "INVOICE", "PHOTO", "OTHER"] as const;
 export const KIND_WORDS: Record<string, string> = { CONTRACT: "Contract", PLAN: "Plan / layout", DESIGN: "Design", QUOTATION: "Quotation", INVOICE: "Invoice", PHOTO: "Photo", VIDEO: "Video", OTHER: "Other" };
-export const VISIBILITY_WORDS: Record<string, string> = { OWNER_ONLY: "Hosts only", BOOKING_TEAM: "Booking team", INTERNAL: "All staff", SHARED: "Shared" };
+export const VISIBILITY_WORDS: Record<string, string> = { OWNER_ONLY: "Hosts only", BOOKING_TEAM: "Event team", INTERNAL: "All staff", SHARED: "Shared" };
 
 /** The documents filter for one person on one booking. */
 function visibleWhere(actor: Actor, eventId: string, onTeam: boolean): Prisma.DocumentWhereInput {
@@ -58,7 +58,7 @@ export type AddDocumentInput = z.input<typeof addDocumentSchema>;
 
 export async function addDocument(db: Db, actor: Actor, input: AddDocumentInput, meta: RequestMeta = {}) {
   const v = parseInput(addDocumentSchema, input);
-  if (actor.accountType !== "INTERNAL") throw new ForbiddenError("Only the team adds booking documents.");
+  if (actor.accountType !== "INTERNAL") throw new ForbiddenError("Only the team adds event documents.");
   assertCan(actor, "documents.upload", "You can't add documents.");
   if (v.visibility === "OWNER_ONLY" && !can(actor, "documents.confidential")) throw new ForbiddenError("Only hosts keep host-only documents.");
   if (v.visibility === "SHARED" && !v.shareVendorIds.length && !v.shareWithCrew) throw new ValidationError("Pick who to share it with.", { share: "Pick vendors or the crew." });
@@ -69,7 +69,7 @@ export async function addDocument(db: Db, actor: Actor, input: AddDocumentInput,
     const vendorIds = v.visibility === "SHARED" ? [...new Set(v.shareVendorIds)] : [];
     if (vendorIds.length) {
       const onBooking = await tx.vendorAssignment.findMany({ where: { eventId: v.eventId, vendorId: { in: vendorIds }, status: { notIn: ["DECLINED", "CANCELLED"] } }, select: { vendorId: true } });
-      if (new Set(onBooking.map((o) => o.vendorId)).size !== vendorIds.length) throw new ValidationError("Share only with vendors on this booking.", { share: "Share only with vendors on this booking." });
+      if (new Set(onBooking.map((o) => o.vendorId)).size !== vendorIds.length) throw new ValidationError("Share only with vendors on this event.", { share: "Share only with vendors on this event." });
     }
     const event = await tx.event.findUniqueOrThrow({ where: { id: v.eventId }, select: { name: true } });
     const doc = await tx.document.create({

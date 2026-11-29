@@ -55,7 +55,7 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
     // 2. Manager: the wedding's Equipment tab: clash warning, books the sofas, checks the chairs out and in
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in", IPAD);
-      await page.goto(`${BASE}/bookings/${wedding.id}?tab=equipment`);
+      await page.goto(`${BASE}/events/${wedding.id}?tab=equipment`);
       check("the booking warns about the chair clash", /Clash: Gold chiavari chairs \(10 short\)/.test(await page.textContent("main")));
       await page.getByRole("button", { name: "+ Book equipment" }).click();
       const form = page.getByRole("form", { name: "Book equipment" });
@@ -92,11 +92,11 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
     // 3. Supervisor: uses the booking's tab on a phone, but has no register
     {
       const { ctx, page } = await signIn("98000 00006", PHONE);
-      await page.goto(`${BASE}/bookings/${wedding.id}?tab=equipment`);
+      await page.goto(`${BASE}/events/${wedding.id}?tab=equipment`);
       check("the supervisor sees the booking's equipment", (await page.getByRole("listitem", { name: `Equipment: ${SOFA}` }).count()) === 1 && (await page.getByRole("button", { name: "Check out" }).count()) >= 1);
       await page.goto(`${BASE}/equipment`);
       check("the register is for hosts and managers", /\/home/.test(page.url()));
-      await page.goto(`${BASE}/bookings/${wedding.id}?tab=equipment`);
+      await page.goto(`${BASE}/events/${wedding.id}?tab=equipment`);
       await page.screenshot({ path: `${out}/e2-equipment-phone.png`, fullPage: true });
       await ctx.close();
     }
@@ -119,8 +119,8 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
     // 5. The accountant has no equipment
     {
       const { ctx, page } = await signIn("accounts@demo.taamara.in");
-      await page.goto(`${BASE}/bookings/${wedding.id}`);
-      check("the accountant sees no Equipment tab", !/Equipment/.test(await page.getByRole("navigation", { name: "Booking sections" }).textContent()));
+      await page.goto(`${BASE}/events/${wedding.id}`);
+      check("the accountant sees no Equipment tab", !/Equipment/.test(await page.getByRole("navigation", { name: "Event sections" }).textContent()));
       await ctx.close();
     }
   } catch (err) {

@@ -18,6 +18,8 @@ export const LIMITS = {
   "message.post": { max: 40, windowMs: 60_000 },
   "announcement.send": { max: 10, windowMs: 60_000 },
   search: { max: 120, windowMs: 60_000 },
+  // Password-reset texts, per phone number (D72), so nobody can flood someone's phone with codes.
+  "password.reset": { max: 3, windowMs: 3_600_000 },
 } as const;
 export type LimitKey = keyof typeof LIMITS;
 

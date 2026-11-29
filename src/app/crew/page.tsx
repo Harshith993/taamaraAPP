@@ -91,9 +91,9 @@ export default async function CrewHome() {
         </Link>
         <WaitingAnnouncements actor={actor} />
         {offers.map((o) => (
-          <section key={o.id} aria-label={`New booking: ${o.event.name}`} className="flex flex-col gap-2.5 rounded-2xl shadow-[var(--shadow-card)] border border-line bg-paper p-3.5">
+          <section key={o.id} aria-label={`New event: ${o.event.name}`} className="flex flex-col gap-2.5 rounded-2xl shadow-[var(--shadow-card)] border border-line bg-paper p-3.5">
             <span className="flex items-center justify-between gap-2">
-              <span className="label-mono text-[11.5px]">New booking · please answer</span>
+              <span className="label-mono text-[11.5px]">New event · please answer</span>
               <Tag tone="look">NEW</Tag>
             </span>
             <span className="text-[18px] leading-tight font-bold">{o.event.name}</span>

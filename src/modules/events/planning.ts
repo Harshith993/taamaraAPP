@@ -42,7 +42,7 @@ async function syncDates(tx: DbTx, eventId: string) {
 // ───────────────────────────── Details ─────────────────────────────
 
 export const bookingDetailsSchema = z.object({
-  name: z.string().trim().min(2, "Name the booking.").max(120),
+  name: z.string().trim().min(2, "Name the event.").max(120),
   categoryId: z.string().uuid("Pick the type of event."),
   status: z.enum(["TENTATIVE", "CONFIRMED", "PLANNING", "LIVE", "COMPLETED", "POSTPONED"]),
   expectedGuests: z.union([z.literal(""), z.coerce.number().int().min(0).max(100000)]).optional(),
@@ -53,8 +53,8 @@ export const bookingDetailsSchema = z.object({
 export async function updateBookingDetails(db: Db, actor: Actor, eventId: string, input: z.input<typeof bookingDetailsSchema>, meta: RequestMeta = {}) {
   const v = parseInput(bookingDetailsSchema, input);
   return db.$transaction(async (tx) => {
-    const before = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this booking.");
-    if (before.status === "CANCELLED" || before.status === "SETTLED") throw new ConflictError("This booking is closed.");
+    const before = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this event.");
+    if (before.status === "CANCELLED" || before.status === "SETTLED") throw new ConflictError("This event is closed.");
     const cat = await tx.eventCategory.findUnique({ where: { id: v.categoryId }, select: { active: true } });
     if (!cat?.active) throw new ValidationError("Pick the type of event.", { categoryId: "Pick the type of event." });
     await tx.event.update({
@@ -67,19 +67,19 @@ export async function updateBookingDetails(db: Db, actor: Actor, eventId: string
 
 export async function cancelBooking(db: Db, actor: Actor, eventId: string, reason: string, meta: RequestMeta = {}) {
   const why = reason.trim();
-  if (!why) throw new ValidationError("Write why the booking is cancelled.", { reason: "A reason is needed." });
+  if (!why) throw new ValidationError("Write why the event is cancelled.", { reason: "A reason is needed." });
   return db.$transaction(async (tx) => {
-    const event = await assertOn(tx, actor, eventId, "bookings.cancel", "Only hosts cancel bookings.");
-    if (CLOSED.includes(event.status)) throw new ConflictError("This booking is already closed.");
+    const event = await assertOn(tx, actor, eventId, "bookings.cancel", "Only hosts cancel events.");
+    if (CLOSED.includes(event.status)) throw new ConflictError("This event is already closed.");
     await tx.event.update({ where: { id: eventId }, data: { status: "CANCELLED", cancelledReason: why } });
     const [members, jobs, crew] = await inSequence([
       tx.eventMember.findMany({ where: { eventId }, select: { userId: true } }),
       tx.vendorAssignment.findMany({ where: { eventId, status: { notIn: ["DECLINED", "CANCELLED", "COMPLETED"] } }, select: { id: true, vendorId: true } }),
       tx.crewAssignment.findMany({ where: { eventId, status: { in: ["ASSIGNED", "CONFIRMED"] } }, select: { worker: { select: { userId: true } } } }),
     ]);
-    await notify(tx, members.map((m) => m.userId), { type: "booking.cancelled", title: `Cancelled: ${event.name}`, body: why, link: `/bookings/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
+    await notify(tx, members.map((m) => m.userId), { type: "booking.cancelled", title: `Cancelled: ${event.name}`, body: why, link: `/events/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
     for (const j of jobs) await notify(tx, await vendorUserIds(tx, j.vendorId), { type: "booking.cancelled", title: `Cancelled: ${event.name}`, body: "The manager will call you about any work already done.", link: `/vendor/jobs/${j.id}`, entityType: "vendor_assignment", entityId: j.id });
-    await notify(tx, crew.map((c) => c.worker.userId), { type: "booking.cancelled", title: `Cancelled: ${event.name}`, body: "You are no longer needed for this booking.", link: "/crew", entityType: "event", entityId: eventId });
+    await notify(tx, crew.map((c) => c.worker.userId), { type: "booking.cancelled", title: `Cancelled: ${event.name}`, body: "You are no longer needed for this event.", link: "/crew", entityType: "event", entityId: eventId });
     await recordAudit(tx, actor, { action: "cancel", entityType: "event", entityId: eventId, summary: `Cancelled ${event.name} · ${why}` }, meta);
   });
 }
@@ -102,8 +102,8 @@ export type FunctionInput = z.input<typeof functionSchema>;
 export async function saveFunction(db: Db, actor: Actor, eventId: string, input: FunctionInput, meta: RequestMeta = {}) {
   const v = parseInput(functionSchema, input);
   return db.$transaction(async (tx) => {
-    const event = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this booking.");
-    if (CLOSED.includes(event.status)) throw new ConflictError("This booking is closed.");
+    const event = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this event.");
+    if (CLOSED.includes(event.status)) throw new ConflictError("This event is closed.");
     if (v.venueId && !(await tx.venue.count({ where: { id: v.venueId } }))) throw new ValidationError("Pick a venue from the list.", { venueId: "Pick a venue." });
     const startsAt = toInstant(v.date, v.startTime);
     let endsAt = v.endTime ? toInstant(v.date, v.endTime) : null;
@@ -141,10 +141,10 @@ export async function saveFunction(db: Db, actor: Actor, eventId: string, input:
 
 export async function removeFunction(db: Db, actor: Actor, eventId: string, functionId: string, meta: RequestMeta = {}) {
   return db.$transaction(async (tx) => {
-    const event = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this booking.");
+    const event = await assertOn(tx, actor, eventId, "bookings.edit", "You can't edit this event.");
     const fn = await tx.eventFunction.findFirst({ where: { id: functionId, eventId }, include: { _count: { select: { crewShifts: true, vendorLinks: true, proofs: true } } } });
     if (!fn) throw new NotFoundError("That function");
-    if ((await tx.eventFunction.count({ where: { eventId } })) === 1) throw new ConflictError("A booking needs at least one function. Cancel the booking instead.");
+    if ((await tx.eventFunction.count({ where: { eventId } })) === 1) throw new ConflictError("An event needs at least one function. Cancel the event instead.");
     if (fn._count.crewShifts || fn._count.vendorLinks || fn._count.proofs) throw new ConflictError(`${fn.name} has crew, vendors or proof on it. Move them to another function first.`);
     await tx.eventFunction.delete({ where: { id: fn.id } });
     await syncDates(tx, eventId);
@@ -169,7 +169,7 @@ export async function teamCandidates(db: DbTx) {
 export async function setTeam(db: Db, actor: Actor, eventId: string, input: z.input<typeof teamSchema>, meta: RequestMeta = {}) {
   const v = parseInput(teamSchema, input);
   return db.$transaction(async (tx) => {
-    const event = await assertOn(tx, actor, eventId, "bookings.assignTeam", "Only hosts choose a booking's team.");
+    const event = await assertOn(tx, actor, eventId, "bookings.assignTeam", "Only hosts choose an event's team.");
     const candidates = await teamCandidates(tx);
     for (const id of v.managerIds) if (!candidates.find((c) => c.id === id)?.manager) throw new ValidationError("Pick managers from the list.", { managerIds: "Pick managers from the list." });
     for (const id of v.supervisorIds) if (!candidates.find((c) => c.id === id)?.supervisor) throw new ValidationError("Pick supervisors from the list.", { supervisorIds: "Pick supervisors from the list." });
@@ -181,7 +181,7 @@ export async function setTeam(db: Db, actor: Actor, eventId: string, input: z.in
     for (const r of removed) await tx.eventMember.delete({ where: { eventId_userId_role: { eventId, userId: r.userId, role: r.role } } });
     if (added.length) await tx.eventMember.createMany({ data: added.map((a) => ({ ...a, eventId })) });
     for (const a of added) {
-      await notify(tx, [a.userId], { type: "booking.team", title: `You're on ${event.name}`, body: a.role === "MANAGER" ? "As the manager." : "As the supervisor on site.", link: `/bookings/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
+      await notify(tx, [a.userId], { type: "booking.team", title: `You're on ${event.name}`, body: a.role === "MANAGER" ? "As the manager." : "As the supervisor on site.", link: `/events/${eventId}`, entityType: "event", entityId: eventId }, { exceptUserId: actor.userId });
     }
     if (added.length || removed.length) {
       const names = new Map(candidates.map((c) => [c.id, c.name]));
@@ -211,7 +211,7 @@ export async function saveScheduleItem(db: Db, actor: Actor, eventId: string, in
   const v = parseInput(scheduleItemSchema, input);
   return db.$transaction(async (tx) => {
     const event = await assertOn(tx, actor, eventId, "schedule.edit", "You can't change the run sheet.");
-    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId } }))) throw new ValidationError("Pick a function from this booking.", { functionId: "Pick a function." });
+    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId } }))) throw new ValidationError("Pick a function from this event.", { functionId: "Pick a function." });
     const startsAt = toInstant(v.date, v.time);
     let endsAt = v.endTime ? toInstant(v.date, v.endTime) : null;
     if (endsAt && endsAt <= startsAt) endsAt = new Date(endsAt.getTime() + 24 * 3600_000);
@@ -269,8 +269,8 @@ export async function saveRequirement(db: Db, actor: Actor, eventId: string, inp
   const v = parseInput(requirementSchema, input);
   return db.$transaction(async (tx) => {
     const event = await assertOn(tx, actor, eventId, "requirements.edit", "You can't change requirements.");
-    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId } }))) throw new ValidationError("Pick a function from this booking.", { functionId: "Pick a function." });
-    if (v.vendorAssignmentId && !(await tx.vendorAssignment.count({ where: { id: v.vendorAssignmentId, eventId } }))) throw new ValidationError("Pick a vendor on this booking.", { vendorAssignmentId: "Pick a vendor on this booking." });
+    if (v.functionId && !(await tx.eventFunction.count({ where: { id: v.functionId, eventId } }))) throw new ValidationError("Pick a function from this event.", { functionId: "Pick a function." });
+    if (v.vendorAssignmentId && !(await tx.vendorAssignment.count({ where: { id: v.vendorAssignmentId, eventId } }))) throw new ValidationError("Pick a vendor on this event.", { vendorAssignmentId: "Pick a vendor on this event." });
     // Linking a vendor means it is being handled by them.
     const status = v.vendorAssignmentId && v.status === "OPEN" ? "QUOTING" : v.status;
     const data = {

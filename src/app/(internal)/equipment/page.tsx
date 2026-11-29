@@ -35,7 +35,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
       <div>
         <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">Equipment</h1>
         <p className="mt-1 max-w-prose text-[15px] text-ink-quiet">
-          The company&apos;s own decor, furniture, lights and sound. Book it out from a booking&apos;s Equipment tab; check it out and back in with notes. {owned} pieces across {items.length} items · {out} out now.
+          The company&apos;s own decor, furniture, lights and sound. Book it out from an event&apos;s Equipment tab; check it out and back in with notes. {owned} pieces across {items.length} items · {out} out now.
         </p>
       </div>
 
@@ -51,7 +51,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
                         <AlertTriangle aria-hidden className="size-4 text-now" /> {i.item}: {[i.missing ? `${i.missing} missing` : "", i.damaged ? `${i.damaged} damaged` : ""].filter(Boolean).join(", ")}
                       </span>
                       <span className="text-[12.5px] text-ink-quiet">
-                        <Link href={`/bookings/${i.event.id}?tab=equipment`}>{i.event.name}</Link>
+                        <Link href={`/events/${i.event.id}?tab=equipment`}>{i.event.name}</Link>
                         {i.returnedAt ? ` · back ${formatDate(i.returnedAt, { day: "numeric", month: "short" })}` : ""}
                         {i.note ? ` · ${i.note}` : ""}
                       </span>
@@ -71,7 +71,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
                       {o.quantity} × {o.item}
                     </span>
                     <span className="text-[12.5px] text-ink-quiet">
-                      <Link href={`/bookings/${o.event.id}?tab=equipment`}>{o.event.name}</Link> · due back {d(o.due)}
+                      <Link href={`/events/${o.event.id}?tab=equipment`}>{o.event.name}</Link> · due back {d(o.due)}
                     </span>
                   </li>
                 ))}
@@ -90,7 +90,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
                       {c.bookings.map((b, k) => (
                         <span key={k}>
                           {k ? " · " : ""}
-                          <Link href={`/bookings/${b.id}?tab=equipment`}>{b.name}</Link> {b.quantity} ({d(b.from)}–{d(b.to)})
+                          <Link href={`/events/${b.id}?tab=equipment`}>{b.name}</Link> {b.quantity} ({d(b.from)}–{d(b.to)})
                         </span>
                       ))}
                     </span>
@@ -174,13 +174,13 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
                     <ul className="flex flex-col gap-0.5 border-t border-rule-soft pt-1.5 text-[12.5px]">
                       {i.outAt.map((a) => (
                         <li key={a.id} className={a.overdue ? "font-semibold text-now" : ""}>
-                          Out: {a.quantity} at <Link href={`/bookings/${a.event.id}?tab=equipment`}>{a.event.name}</Link> · back by {d(a.to)}
+                          Out: {a.quantity} at <Link href={`/events/${a.event.id}?tab=equipment`}>{a.event.name}</Link> · back by {d(a.to)}
                           {a.overdue ? " (overdue)" : ""}
                         </li>
                       ))}
                       {i.upcoming.slice(0, 3).map((a) => (
                         <li key={a.id}>
-                          Booked: {a.quantity} for <Link href={`/bookings/${a.event.id}?tab=equipment`}>{a.event.name}</Link> · {d(a.from)}–{d(a.to)}
+                          Booked: {a.quantity} for <Link href={`/events/${a.event.id}?tab=equipment`}>{a.event.name}</Link> · {d(a.from)}–{d(a.to)}
                         </li>
                       ))}
                     </ul>

@@ -8,7 +8,7 @@ import { listBookings, type BookingRange } from "@/modules/events/service";
 import { can } from "@/modules/identity/policy";
 import { requirePermission } from "@/modules/identity/session";
 
-export const metadata: Metadata = { title: "Bookings" };
+export const metadata: Metadata = { title: "Events" };
 
 const RANGES: { key: BookingRange; label: string }[] = [
   { key: "upcoming", label: "Upcoming" },
@@ -27,24 +27,24 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">Bookings</h1>
-          <p className="mt-1 text-[15px] text-ink-quiet">{actor.grants.get("bookings.view") === "ASSIGNED" ? "Bookings you are assigned to." : "Every booking."}</p>
+          <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">Events</h1>
+          <p className="mt-1 text-[15px] text-ink-quiet">{actor.grants.get("bookings.view") === "ASSIGNED" ? "Events you are assigned to." : "Every event."}</p>
         </div>
-        {can(actor, "bookings.create") && <ButtonLink href="/bookings/new">+ New booking</ButtonLink>}
+        {can(actor, "bookings.create") && <ButtonLink href="/events/new">+ New event</ButtonLink>}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Filter bookings" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-line bg-ground p-1 text-[13.5px] font-medium">
+        <nav aria-label="Filter events" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-line bg-ground p-1 text-[13.5px] font-medium">
           {RANGES.map((r) => (
-            <Link key={r.key} href={`/bookings?range=${r.key}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} aria-current={r.key === range ? "page" : undefined} className={`flex min-h-9 items-center rounded-full px-3.5 no-underline transition ${r.key === range ? "bg-white text-ink shadow-[var(--shadow-card)]" : "text-ink-quiet hover:text-ink"}`}>
+            <Link key={r.key} href={`/events?range=${r.key}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} aria-current={r.key === range ? "page" : undefined} className={`flex min-h-9 items-center rounded-full px-3.5 no-underline transition ${r.key === range ? "bg-white text-ink shadow-[var(--shadow-card)]" : "text-ink-quiet hover:text-ink"}`}>
               {r.label}
             </Link>
           ))}
         </nav>
-        <form role="search" className="flex gap-2" action="/bookings">
+        <form role="search" className="flex gap-2" action="/events">
           <input type="hidden" name="range" value={range} />
           <label htmlFor="q" className="sr-only">
-            Search bookings
+            Search events
           </label>
           <input id="q" name="q" defaultValue={sp.q} placeholder="Name, code or function" className="min-h-11 w-60 rounded-xl border border-line bg-paper px-3 text-[14.5px]" />
           <button type="submit" className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-[14px] font-semibold text-ink no-underline shadow-[0_1px_2px_rgb(22_20_31/0.05)] transition hover:-translate-y-px hover:bg-ground">
@@ -55,13 +55,13 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
 
       <Panel title={`${RANGES.find((r) => r.key === range)!.label} · ${events.length}`}>
         {events.length === 0 ? (
-          <EmptyState title="No bookings here">{sp.q ? "Try a different search." : "Bookings you can see appear here."}</EmptyState>
+          <EmptyState title="No events here">{sp.q ? "Try a different search." : "Events you can see appear here."}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-[14px]">
               <thead>
                 <tr className="label-mono border-b border-line text-left text-[11px] text-ink-quiet">
-                  <th scope="col" className="px-3.5 py-2 font-semibold">Booking</th>
+                  <th scope="col" className="px-3.5 py-2 font-semibold">Event</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Dates</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Next function</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Team</th>
@@ -74,7 +74,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   return (
                     <tr key={e.id} className="border-b border-rule-soft last:border-b-0 hover:bg-ground/60">
                       <td className="px-3.5 py-2.5">
-                        <Link href={`/bookings/${e.id}`} className="flex items-center gap-3 text-ink no-underline">
+                        <Link href={`/events/${e.id}`} className="flex items-center gap-3 text-ink no-underline">
                           <span className="h-9 w-2.5 shrink-0" style={{ background: e.category.color }} aria-hidden="true" />
                           <span className="flex flex-col leading-tight">
                             <span className="flex flex-wrap items-center gap-2">

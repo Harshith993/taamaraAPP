@@ -12,9 +12,9 @@ let weddingId: string;
 let s: Awaited<ReturnType<typeof buildScenario>>;
 
 beforeAll(async () => {
-  owner = (await loadActor(testDb, (await makeUser({ name: "Bookings Owner", roleKey: "OWNER" })).id))!;
-  manager = (await loadActor(testDb, (await makeUser({ name: "Bookings Manager", roleKey: "EVENT_MANAGER" })).id))!;
-  supervisor = (await loadActor(testDb, (await makeUser({ name: "Bookings Supervisor", roleKey: "SUPERVISOR" })).id))!;
+  owner = (await loadActor(testDb, (await makeUser({ name: "Events Owner", roleKey: "OWNER" })).id))!;
+  manager = (await loadActor(testDb, (await makeUser({ name: "Events Manager", roleKey: "EVENT_MANAGER" })).id))!;
+  supervisor = (await loadActor(testDb, (await makeUser({ name: "Events Supervisor", roleKey: "SUPERVISOR" })).id))!;
   weddingId = (await testDb.eventCategory.findUniqueOrThrow({ where: { name: "Wedding" } })).id;
   s = await buildScenario();
 });
@@ -26,7 +26,7 @@ function inDays(n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-describe("creating a booking", () => {
+describe("creating an event", () => {
   it("creates functions, a new client, a code and checklist tasks; the manager runs it", async () => {
     const booking = await createBooking(testDb, manager, {
       name: "Riya & Arjun",
@@ -54,7 +54,7 @@ describe("creating a booking", () => {
     expect(visible.map((e) => e.id)).toContain(booking.id);
   });
 
-  it("numbers bookings one after another", async () => {
+  it("numbers events one after another", async () => {
     const base = { categoryId: weddingId, clientName: "Number Test", functions: [{ name: "Party", date: inDays(30), startTime: "20:00" }] };
     const a = await createBooking(testDb, owner, { ...base, name: "First" });
     const b = await createBooking(testDb, owner, { ...base, name: "Second" });
@@ -62,13 +62,13 @@ describe("creating a booking", () => {
     expect(n(b.code)).toBe(n(a.code) + 1);
   });
 
-  it("refuses people who cannot create bookings and bad input", async () => {
+  it("refuses people who cannot create events and bad input", async () => {
     await expect(createBooking(testDb, supervisor, { name: "X", categoryId: weddingId, clientName: "Y", functions: [{ name: "P", date: inDays(5), startTime: "19:00" }] })).rejects.toThrow(/can't create/);
     await expect(createBooking(testDb, owner, { name: "No functions", categoryId: weddingId, clientName: "Y", functions: [] })).rejects.toThrow(/at least one function/);
     await expect(createBooking(testDb, owner, { name: "No client", categoryId: weddingId, functions: [{ name: "P", date: inDays(5), startTime: "19:00" }] })).rejects.toThrow(/client/);
   });
 
-  it("does not let a manager attach a booking to a client they cannot see", async () => {
+  it("does not let a manager attach an event to a client they cannot see", async () => {
     const hidden = await testDb.client.create({ data: { name: "Someone else's client" } });
     await expect(createBooking(testDb, manager, { name: "Sneaky", categoryId: weddingId, clientId: hidden.id, functions: [{ name: "P", date: inDays(5), startTime: "19:00" }] })).rejects.toThrow(/not found/);
   });
@@ -97,19 +97,19 @@ describe("the workspace shows each role only what they may see", () => {
     expect(crew.every((c) => c.pay === null)).toBe(true);
   });
 
-  it("a vendor opening a booking sees only their own job", async () => {
+  it("a vendor opening an event sees only their own job", async () => {
     const vendors = await getBookingVendors(testDb, s.actors.vendor, s.events.e1.id);
     expect(vendors.map((v) => v.vendor)).toEqual(["V"]);
     expect(await getBookingCrew(testDb, s.actors.vendor, s.events.e1.id)).toEqual([]);
   });
 
-  it("the booking workspace is for staff only; client contact details need clients.view", async () => {
+  it("the event workspace is for staff only; client contact details need clients.view", async () => {
     await expect(getBookingHeader(testDb, s.actors.vendor, s.events.e1.id)).rejects.toThrow(/access/);
     const forOwner = await getBookingHeader(testDb, s.actors.owner, s.events.e1.id);
     expect(forOwner.client?.name).toBeTruthy();
   });
 
-  it("refuses bookings outside a person's reach", async () => {
+  it("refuses events outside a person's reach", async () => {
     await expect(getBookingHeader(testDb, s.actors.managerA, s.events.e2.id)).rejects.toThrow(/don't have access/);
   });
 });

@@ -31,7 +31,7 @@ export const functionInputSchema = z.object({
 
 export const createBookingSchema = z
   .object({
-    name: z.string().trim().min(2, "Name the booking, e.g. Aditi & Karan.").max(120),
+    name: z.string().trim().min(2, "Name the event, e.g. Aditi & Karan.").max(120),
     categoryId: z.string().uuid("Pick the type of event."),
     status: z.enum(["TENTATIVE", "CONFIRMED"]).default("TENTATIVE"),
     clientId: z.string().uuid().optional(),
@@ -59,7 +59,7 @@ export async function pickableClients(db: Db, actor: Actor) {
 }
 
 export async function createBooking(db: Db, actor: Actor, input: CreateBookingInput, meta: RequestMeta = {}) {
-  assertCan(actor, "bookings.create", "You can't create bookings.");
+  assertCan(actor, "bookings.create", "You can't create events.");
   const v = parseInput(createBookingSchema, input);
 
   const category = await db.eventCategory.findUnique({ where: { id: v.categoryId }, include: { defaultTemplate: { include: { items: { orderBy: { sortOrder: "asc" } } } } } });
@@ -144,7 +144,7 @@ export async function createBooking(db: Db, actor: Actor, input: CreateBookingIn
       action: "create",
       entityType: "event",
       entityId: event.id,
-      summary: `Created booking ${v.name} (${category.name}, ${code}) with ${fns.length} function${fns.length === 1 ? "" : "s"}${taskCount ? ` and ${taskCount} checklist tasks` : ""}`,
+      summary: `Created event ${v.name} (${category.name}, ${code}) with ${fns.length} function${fns.length === 1 ? "" : "s"}${taskCount ? ` and ${taskCount} checklist tasks` : ""}`,
       after: { code, name: v.name, functions: fns.map((f) => ({ name: f.name, startsAt: f.startsAt.toISOString() })) },
     }, meta);
     return { ...event, taskCount };

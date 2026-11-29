@@ -20,7 +20,7 @@ import {
 /** One icon per page in the staff menu (also used by the search). */
 export const NAV_ICONS: Record<string, LucideIcon> = {
   "/home": Home,
-  "/bookings": LayoutList,
+  "/events": LayoutList,
   "/calendar": CalendarDays,
   "/event-day": MoonStar,
   "/vendors": Store,

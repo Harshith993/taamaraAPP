@@ -101,7 +101,7 @@ describe("crew roster", () => {
     let w = await getWorker(testDb, manager, workerId);
     expect(w.unavailable.map((u) => u.reason)).toEqual(["Village wedding"]);
     await removeUnavailable(testDb, manager, workerId, w.unavailable[0].id);
-    const ev = await makeEvent({ name: "DR Booking" });
+    const ev = await makeEvent({ name: "DR Event" });
     const fn = await testDb.eventFunction.create({ data: { eventId: ev.id, name: "Party", date: new Date(`${day}T00:00:00Z`), startsAt: new Date(`${day}T19:00:00+05:30`) } });
     await testDb.crewAssignment.create({ data: { eventId: ev.id, workerId, duty: "Helper", agreedPay: 700, shifts: { create: { functionId: fn.id, date: fn.date, reportAt: fn.startsAt } } } });
     await expect(addUnavailable(testDb, manager, workerId, { date: day })).rejects.toThrow(/already booked/);

@@ -41,22 +41,22 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
       await form.locator('input[name="needsAck"]').check();
       await form.getByRole("button", { name: "Send announcement" }).click();
       await page.getByText(/Sent\. Everyone it is for has been told/).waitFor({ timeout: 10000 });
-      check("the supervisor sends one to the booking's crew", (await query(`SELECT count(*)::int AS n FROM announcements WHERE title = $1`, [`Pheras: bring torches ${stamp}`]))[0].n === 1);
+      check("the supervisor sends one to the event's crew", (await query(`SELECT count(*)::int AS n FROM announcements WHERE title = $1`, [`Pheras: bring torches ${stamp}`]))[0].n === 1);
       check("supervisors can't send to everyone", (await form.locator('select[name="audience"] option[value="ALL_STAFF"]').count()) === 0);
       await ctx.close();
     }
     // 3. The manager starts the team chat and messages a vendor; the vendor's reply arrives live.
     {
       const { ctx: mctx, page: m } = await signIn("priya@demo.taamara.in");
-      await m.goto(`${BASE}/bookings/${wedding.id}`);
+      await m.goto(`${BASE}/events/${wedding.id}`);
       await m.getByRole("link", { name: "Team chat" }).click();
       await m.waitForURL(/\/messages\/[0-9a-f-]{36}$/);
       await m.getByLabel("Message", { exact: true }).fill(`Seating plan is final ${stamp}`);
       await m.getByRole("button", { name: "Send" }).click();
       await m.getByText(`Seating plan is final ${stamp}`).waitFor({ timeout: 10000 });
-      check("the manager writes in the booking team chat", true);
+      check("the manager writes in the event team chat", true);
 
-      await m.goto(`${BASE}/bookings/${wedding.id}?tab=vendors`);
+      await m.goto(`${BASE}/events/${wedding.id}?tab=vendors`);
       await m.locator("tr", { hasText: "Roshni Lights" }).getByRole("link", { name: "Message" }).click();
       await m.waitForURL(/\/messages\/[0-9a-f-]{36}$/);
       const threadUrl = m.url();

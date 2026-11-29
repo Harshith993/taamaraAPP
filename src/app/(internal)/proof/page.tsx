@@ -55,9 +55,9 @@ export default async function ProofPage({ searchParams }: { searchParams: Promis
           ))}
         </nav>
         {bookings.length > 1 && (
-          <nav aria-label="Filter by booking" className="flex flex-wrap gap-1.5 text-[13px]">
+          <nav aria-label="Filter by event" className="flex flex-wrap gap-1.5 text-[13px]">
             <Link href={href(state, null)} aria-current={!booking ? "page" : undefined} className={`flex min-h-10 items-center rounded-xl border px-3 no-underline ${!booking ? "border-line bg-look" : "border-rule-soft"}`}>
-              Every booking
+              Every event
             </Link>
             {bookings.map((b) => (
               <Link key={b.id} href={href(state, b.id)} aria-current={booking?.id === b.id ? "page" : undefined} className={`flex min-h-10 items-center rounded-xl border px-3 no-underline ${booking?.id === b.id ? "border-line bg-look" : "border-rule-soft"}`}>
@@ -76,7 +76,7 @@ export default async function ProofPage({ searchParams }: { searchParams: Promis
         </Panel>
       ) : (
         [...groups.entries()].map(([id, g]) => (
-          <Panel key={id} title={`${g.name} · ${g.items.length}`} action={<Link href={`/bookings/${id}?tab=proof`} className="group inline-flex items-center gap-1 text-[13.5px] font-semibold text-plum no-underline">Booking <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span></Link>}>
+          <Panel key={id} title={`${g.name} · ${g.items.length}`} action={<Link href={`/events/${id}?tab=proof`} className="group inline-flex items-center gap-1 text-[13.5px] font-semibold text-plum no-underline">Event <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span></Link>}>
             <div className="p-3.5">
               <ProofGrid items={g.items} />
             </div>

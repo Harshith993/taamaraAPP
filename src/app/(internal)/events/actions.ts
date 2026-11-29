@@ -10,7 +10,7 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Ac
   const actor = await requirePermission("bookings.create");
   try {
     const booking = await createBooking(db, actor, input, await requestMeta());
-    revalidatePath("/bookings");
+    revalidatePath("/events");
     revalidatePath("/home");
     return { ok: true, data: { id: booking.id, code: booking.code, taskCount: booking.taskCount } };
   } catch (err) {

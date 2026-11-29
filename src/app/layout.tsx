@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500", "600"]
 
 export const metadata: Metadata = {
   title: { default: "Taamara Taamara", template: "%s · Taamara Taamara" },
-  description: "Taamara Taamara: bookings, vendors, crew, tasks and money in one place.",
+  description: "Taamara Taamara: events, vendors, crew, tasks and money in one place.",
   applicationName: "Taamara Taamara",
   appleWebApp: { capable: true, title: "Taamara", statusBarStyle: "default" },
   icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }] },

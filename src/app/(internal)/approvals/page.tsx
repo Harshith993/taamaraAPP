@@ -8,7 +8,7 @@ import { DecisionButtons } from "./decision-buttons";
 
 export const metadata: Metadata = { title: "Approvals" };
 
-const KIND_LABEL = { quote: "Vendor quote", payment: "Payment", crew: "Crew pay extra", expense: "Expense", budget: "Booking budget", advance: "Cash advance", missing: "Needs attention" } as const;
+const KIND_LABEL = { quote: "Vendor quote", payment: "Payment", crew: "Crew pay extra", expense: "Expense", budget: "Event budget", advance: "Cash advance", missing: "Needs attention" } as const;
 
 export default async function ApprovalsPage() {
   const actor = await requirePermission("approvals.decide");
@@ -90,7 +90,7 @@ function ApprovalCard({ item }: { item: PendingApproval }) {
             </table>
             {item.rivals.length > 0 && (
               <div className="rounded-xl bg-ground px-3 py-2">
-                <p className="label-mono mb-1 text-[11px]">Other {item.department ?? ""} quotes on this booking</p>
+                <p className="label-mono mb-1 text-[11px]">Other {item.department ?? ""} quotes on this event</p>
                 {item.rivals.map((r) => (
                   <p key={r.vendor} className="flex justify-between text-[13.5px]">
                     <span>{r.vendor}</span>
@@ -118,7 +118,7 @@ function ApprovalCard({ item }: { item: PendingApproval }) {
             )}
             {item.agreed > 0 && (
               <>
-                <span className="text-ink-quiet">Agreed for this booking</span>
+                <span className="text-ink-quiet">Agreed for this event</span>
                 <span className="font-mono">{formatINR(item.agreed)}</span>
                 <span className="text-ink-quiet">Paid so far</span>
                 <span className="font-mono">{formatINR(item.paidSoFar)}</span>

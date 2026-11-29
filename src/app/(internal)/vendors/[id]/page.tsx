@@ -64,13 +64,13 @@ export default async function VendorProfile({ params }: { params: Promise<{ id: 
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
           <Panel title={`Jobs · ${v.jobs.length}`}>
             {v.jobs.length === 0 ? (
-              <EmptyState title="No jobs yet">Ask them to quote from a booking&apos;s Vendors tab.</EmptyState>
+              <EmptyState title="No jobs yet">Ask them to quote from an event&apos;s Vendors tab.</EmptyState>
             ) : (
               <ul>
                 {v.jobs.map((j) => (
                   <li key={j.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-rule-soft px-3.5 py-2.5 last:border-b-0">
                     <span className="flex flex-col leading-tight">
-                      <Link href={`/bookings/${j.event.id}?tab=vendors`} className="text-[14.5px] font-semibold">
+                      <Link href={`/events/${j.event.id}?tab=vendors`} className="text-[14.5px] font-semibold">
                         {j.event.name}
                       </Link>
                       <span className="text-[12.5px] text-ink-quiet">

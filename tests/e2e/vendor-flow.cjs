@@ -20,9 +20,9 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
     // 1. Manager asks for a quote
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: BOOKING }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       bookingUrl = page.url().split("?")[0];
       await page.goto(`${bookingUrl}?tab=vendors`);
       await page.getByRole("button", { name: "+ Ask a vendor to quote" }).click();

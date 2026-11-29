@@ -61,15 +61,15 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
         )}
       </div>
       <div className="flex flex-wrap items-start gap-4">
-        <Panel title={`Bookings · ${w.assignments.length}`} className="min-w-0 flex-[999_1_520px]">
+        <Panel title={`Events · ${w.assignments.length}`} className="min-w-0 flex-[999_1_520px]">
           {w.assignments.length === 0 ? (
-            <EmptyState title="No bookings yet">Add them from a booking&apos;s Crew tab.</EmptyState>
+            <EmptyState title="No events yet">Add them from an event&apos;s Crew tab.</EmptyState>
           ) : (
             <ul>
               {w.assignments.map((a) => (
                 <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-rule-soft px-3.5 py-2.5 last:border-b-0">
                   <span className="flex flex-col leading-tight">
-                    <Link href={`/bookings/${a.event.id}?tab=crew`} className="text-[14.5px] font-semibold">
+                    <Link href={`/events/${a.event.id}?tab=crew`} className="text-[14.5px] font-semibold">
                       {a.event.name}
                     </Link>
                     <span className="text-[12.5px] text-ink-quiet">

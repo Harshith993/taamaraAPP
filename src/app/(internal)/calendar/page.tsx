@@ -29,7 +29,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <div>
           <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">{title}</h1>
           <p className="mt-1 text-[15px] text-ink-quiet">
-            {[...cal.days.values()].flat().length} functions on {busyDays.length} days{actor.grants.get("bookings.view") === "ASSIGNED" ? " · your bookings" : ""}
+            {[...cal.days.values()].flat().length} functions on {busyDays.length} days{actor.grants.get("bookings.view") === "ASSIGNED" ? " · your events" : ""}
           </p>
         </div>
         <nav aria-label="Months" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-line bg-ground p-1 text-[13.5px] font-medium">
@@ -64,7 +64,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 <ul className="mt-1 flex flex-col gap-1">
                   {items.map((f) => (
                     <li key={f.id}>
-                      <Link href={`/bookings/${f.eventId}`} className="flex gap-1.5 rounded-lg border border-rule-soft bg-paper px-1 py-0.5 text-[11.5px] leading-tight no-underline hover:border-line">
+                      <Link href={`/events/${f.eventId}`} className="flex gap-1.5 rounded-lg border border-rule-soft bg-paper px-1 py-0.5 text-[11.5px] leading-tight no-underline hover:border-line">
                         <span className="w-1 shrink-0" style={{ background: f.color }} aria-hidden="true" />
                         <span className="min-w-0">
                           <span className="font-mono font-semibold">{formatTime(f.startsAt)}</span> <span className="font-semibold">{f.eventName}</span>
@@ -99,7 +99,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     {cal.days.get(day)!.map((f) => (
                       <li key={f.id} className="flex gap-2">
                         <span className="w-1.5 shrink-0" style={{ background: f.color }} aria-hidden="true" />
-                        <Link href={`/bookings/${f.eventId}`} className="flex flex-col leading-tight no-underline">
+                        <Link href={`/events/${f.eventId}`} className="flex flex-col leading-tight no-underline">
                           <span className="text-[14.5px] font-semibold">
                             <span className="font-mono">{formatTime(f.startsAt)}</span> {f.eventName}
                           </span>

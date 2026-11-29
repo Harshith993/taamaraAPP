@@ -26,7 +26,7 @@ async function guard(tx: DbTx, actor: Actor, eventId: string) {
   assertCan(actor, "finance.budget", "You can't work on budgets.");
   await assertEventAccess(tx, actor, eventId, "finance.budget");
   const ev = await tx.event.findUnique({ where: { id: eventId }, select: { name: true, status: true } });
-  if (!ev) throw new NotFoundError("That booking");
+  if (!ev) throw new NotFoundError("That event");
   return ev;
 }
 
@@ -54,7 +54,7 @@ export async function addBudgetLine(db: Db, actor: Actor, eventId: string, input
   const v = parseInput(budgetLineSchema, input);
   return db.$transaction(async (tx) => {
     const ev = await guard(tx, actor, eventId);
-    if (["CANCELLED", "SETTLED"].includes(ev.status)) throw new ConflictError("This booking is closed.");
+    if (["CANCELLED", "SETTLED"].includes(ev.status)) throw new ConflictError("This event is closed.");
     if (!(await tx.expenseCategory.count({ where: { id: v.categoryId } }))) throw new ValidationError("Pick a kind of cost.", { categoryId: "Pick a kind of cost." });
     const draft = await draftFor(tx, eventId);
     if (await tx.approvalRequest.count({ where: { type: "BUDGET", entityId: draft.id, state: "PENDING" } })) throw new ConflictError("This budget is waiting for a host. Wait for the decision before changing it.");

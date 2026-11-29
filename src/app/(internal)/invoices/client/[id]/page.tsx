@@ -30,7 +30,7 @@ export default async function ClientInvoicePage({ params }: { params: Promise<{ 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/bookings/${inv.event.id}?tab=money`} className="group inline-flex w-fit items-center gap-1 text-[13.5px] font-medium text-ink-quiet no-underline hover:text-ink">
+        <Link href={`/events/${inv.event.id}?tab=money`} className="group inline-flex w-fit items-center gap-1 text-[13.5px] font-medium text-ink-quiet no-underline hover:text-ink">
           ← {inv.event.name}
         </Link>
         <PrintButton />

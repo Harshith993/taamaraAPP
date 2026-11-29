@@ -60,9 +60,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     </span>
                     <span className="text-[12.5px] text-ink-quiet">
                       {inv.event ? (
-                        <Link href={`/bookings/${inv.event.id}?tab=vendors`}>{inv.event.name}</Link>
+                        <Link href={`/events/${inv.event.id}?tab=vendors`}>{inv.event.name}</Link>
                       ) : (
-                        "No booking"
+                        "No event"
                       )}
                       {inv.job ? ` · ${inv.job.scope}` : ""}
                       {inv.vendorGstin ? ` · GSTIN ${inv.vendorGstin}` : " · no GSTIN on file"}
@@ -86,7 +86,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                       </span>
                     )}
                     {inv.job && (
-                      <Link href={`/bookings/${inv.event?.id}?tab=proof`} className={`text-[12.5px] font-semibold ${inv.job.approvedProof ? "text-ok-text" : "text-now"}`}>
+                      <Link href={`/events/${inv.event?.id}?tab=proof`} className={`text-[12.5px] font-semibold ${inv.job.approvedProof ? "text-ok-text" : "text-now"}`}>
                         {inv.job.approvedProof ? `${inv.job.approvedProof} approved proof` : "No approved proof yet"}
                       </Link>
                     )}

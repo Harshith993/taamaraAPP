@@ -240,7 +240,7 @@ export function CancelEquipmentBooking({ id }: { id: string }) {
           <Field label="Why?" name={`cx-${id}`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Hiring instead" />
           <span className="flex gap-1.5">
             <Button type="button" variant="danger" className="min-h-10 px-3 text-[12px]" disabled={pending || !reason.trim()} onClick={() => run(() => cancelEquipmentBookingAction(id, reason), close)}>
-              Cancel booking
+              Remove from event
             </Button>
             <Button type="button" variant="secondary" className="min-h-10 px-3 text-[12px]" onClick={close}>
               Keep

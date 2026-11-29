@@ -37,7 +37,7 @@ beforeAll(async () => {
 afterAll(() => testDb.$disconnect());
 
 async function booking() {
-  const event = await makeEvent({ name: "VJ Booking" });
+  const event = await makeEvent({ name: "VJ Event" });
   const fn = await testDb.eventFunction.create({ data: { eventId: event.id, name: "Sangeet", date: new Date("2026-12-12T00:00:00Z"), startsAt: new Date("2026-12-12T19:00:00+05:30") } });
   await testDb.eventMember.createMany({ data: [{ eventId: event.id, userId: manager.userId, role: "MANAGER" }, { eventId: event.id, userId: supervisor.userId, role: "SUPERVISOR" }] });
   return { event, fn };
@@ -163,20 +163,20 @@ describe("the full job flow", () => {
 });
 
 describe("who can do what", () => {
-  it("only managers on the booking (or owners) invite vendors; duplicates are refused", async () => {
+  it("only managers on the event (or owners) invite vendors; duplicates are refused", async () => {
     const { event, fn } = await booking();
     const input = { eventId: event.id, vendorId, scopeOfWork: "Lights", functionIds: [fn.id] };
     await expect(inviteVendor(testDb, otherManager, input)).rejects.toThrow(/access/);
     await expect(inviteVendor(testDb, supervisor, input)).rejects.toThrow(/can't ask vendors/);
     await expect(inviteVendor(testDb, vendorActor, input)).rejects.toThrow(/can't ask vendors/);
     await inviteVendor(testDb, owner, input);
-    await expect(inviteVendor(testDb, manager, input)).rejects.toThrow(/already on this booking/);
+    await expect(inviteVendor(testDb, manager, input)).rejects.toThrow(/already on this event/);
   });
 
-  it("refuses functions from another booking", async () => {
+  it("refuses functions from another event", async () => {
     const { event } = await booking();
     const other = await booking();
-    await expect(inviteVendor(testDb, manager, { eventId: event.id, vendorId, scopeOfWork: "Lights", functionIds: [other.fn.id] })).rejects.toThrow(/functions from this booking/);
+    await expect(inviteVendor(testDb, manager, { eventId: event.id, vendorId, scopeOfWork: "Lights", functionIds: [other.fn.id] })).rejects.toThrow(/functions from this event/);
   });
 
   it("a vendor can't see, quote on or accept another vendor's job", async () => {
@@ -206,7 +206,7 @@ describe("who can do what", () => {
     await expect(submitQuote(testDb, vendorActor, id, { items: lines, validUntil: "2020-01-01" })).rejects.toThrow(/past/);
   });
 
-  it("vendors see their own quote amounts but never the host's contact unless the booking shares it", async () => {
+  it("vendors see their own quote amounts but never the host's contact unless the event shares it", async () => {
     const { event, fn } = await booking();
     const { id } = await inviteVendor(testDb, manager, { eventId: event.id, vendorId, scopeOfWork: "Lights", functionIds: [fn.id] });
     await submitQuote(testDb, vendorActor, id, { items: lines });

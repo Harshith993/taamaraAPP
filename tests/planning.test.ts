@@ -49,7 +49,7 @@ describe("details and functions", () => {
     await expect(updateBookingDetails(testDb, supervisor, eventId, { name: "x x", categoryId, status: "PLANNING" })).rejects.toThrow(/can't edit/);
   });
 
-  it("adding a function moves the booking's dates; moving one moves its crew shifts", async () => {
+  it("adding a function moves the event's dates; moving one moves its crew shifts", async () => {
     const { id } = await saveFunction(testDb, manager, eventId, { name: "Sangeet", date: day(9), startTime: "19:00", endTime: "01:00", venueText: "Rambagh" });
     let e = await testDb.event.findUniqueOrThrow({ where: { id: eventId } });
     expect(e.startDate?.toISOString().slice(0, 10)).toBe(day(9));

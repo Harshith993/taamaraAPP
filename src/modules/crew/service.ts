@@ -47,15 +47,15 @@ export type AssignCrewInput = z.input<typeof assignCrewSchema>;
 export async function assignCrew(db: Db, actor: Actor, input: AssignCrewInput, meta: RequestMeta = {}) {
   const v = parseInput(assignCrewSchema, input);
   return db.$transaction(async (tx) => {
-    await assertStaffOn(tx, actor, v.eventId, "crew.assign", "You can't add crew to this booking.");
+    await assertStaffOn(tx, actor, v.eventId, "crew.assign", "You can't add crew to this event.");
     const [event, worker, fns] = await inSequence([
       tx.event.findUniqueOrThrow({ where: { id: v.eventId }, select: { name: true, status: true } }),
       tx.worker.findFirst({ where: { id: v.workerId, deletedAt: null }, select: { id: true, name: true, status: true, userId: true, usualEventRate: true } }),
       tx.eventFunction.findMany({ where: { eventId: v.eventId, id: { in: v.shifts.map((s) => s.functionId) } }, select: { id: true, name: true, date: true } }),
     ]);
-    if (["COMPLETED", "SETTLED", "CANCELLED"].includes(event.status)) throw new ConflictError("This booking is closed.");
+    if (["COMPLETED", "SETTLED", "CANCELLED"].includes(event.status)) throw new ConflictError("This event is closed.");
     if (!worker || worker.status !== "ACTIVE") throw new ValidationError("Pick an active crew member.", { workerId: "Pick an active crew member." });
-    if (fns.length !== new Set(v.shifts.map((s) => s.functionId)).size) throw new ValidationError("Pick functions from this booking.", { shifts: "Pick functions from this booking." });
+    if (fns.length !== new Set(v.shifts.map((s) => s.functionId)).size) throw new ValidationError("Pick functions from this event.", { shifts: "Pick functions from this event." });
 
     // Only people who see pay can set it; others get the usual rate.
     const pay = can(actor, "crew.pay.view") && v.agreedPay !== undefined ? v.agreedPay : toNumber(worker.usualEventRate);
@@ -66,7 +66,7 @@ export async function assignCrew(db: Db, actor: Actor, input: AssignCrewInput, m
     if (off.length) throw new ConflictError(`${worker.name} is not available on ${off.map((o) => formatCalendarDate(o.date, { day: "numeric", month: "short" })).join(", ")}${off[0].reason ? ` (${off[0].reason})` : ""}.`);
 
     const existing = await tx.crewAssignment.findUnique({ where: { eventId_workerId: { eventId: v.eventId, workerId: worker.id } }, select: { id: true, status: true } });
-    if (existing && !["DECLINED", "CANCELLED"].includes(existing.status)) throw new ConflictError(`${worker.name} is already on this booking.`);
+    if (existing && !["DECLINED", "CANCELLED"].includes(existing.status)) throw new ConflictError(`${worker.name} is already on this event.`);
 
     const shiftRows = v.shifts.map((s) => {
       const fn = fns.find((f) => f.id === s.functionId)!;
@@ -91,7 +91,7 @@ export async function assignCrew(db: Db, actor: Actor, input: AssignCrewInput, m
     const first = [...shiftRows].sort((a, b) => a.reportAt.getTime() - b.reportAt.getTime())[0];
     await notify(tx, [worker.userId], {
       type: "crew.assigned",
-      title: `New booking: ${event.name}`,
+      title: `New event: ${event.name}`,
       body: `${v.duty} · report ${formatTime(first.reportAt)}, ${formatDate(first.reportAt)}. Please accept or decline.`,
       link: "/crew",
       entityType: "crew_assignment",
@@ -111,10 +111,10 @@ export async function removeCrew(db: Db, actor: Actor, assignmentId: string, rea
   if (!why) throw new ValidationError("Write a short reason.", { reason: "A reason is needed." });
   return db.$transaction(async (tx) => {
     const a = await tx.crewAssignment.findUnique({ where: { id: assignmentId }, include: { worker: { select: { name: true, userId: true } }, event: { select: { name: true } }, _count: { select: { payments: true } } } });
-    if (!a) throw new NotFoundError("That crew booking");
-    await assertStaffOn(tx, actor, a.eventId, "crew.assign", "You can't change crew on this booking.");
-    if (["CANCELLED", "DECLINED", "COMPLETED"].includes(a.status)) throw new ConflictError("This crew booking is already closed.");
-    if (a._count.payments) throw new ConflictError(`${a.worker.name} has already been paid on this booking.`);
+    if (!a) throw new NotFoundError("That crew assignment");
+    await assertStaffOn(tx, actor, a.eventId, "crew.assign", "You can't change crew on this event.");
+    if (["CANCELLED", "DECLINED", "COMPLETED"].includes(a.status)) throw new ConflictError("This crew assignment is already closed.");
+    if (a._count.payments) throw new ConflictError(`${a.worker.name} has already been paid on this event.`);
     await tx.crewAssignment.update({ where: { id: a.id }, data: { status: "CANCELLED", declineReason: why } });
     await notify(tx, [a.worker.userId], { type: "crew.removed", title: `Not needed: ${a.event.name}`, body: why, link: "/crew", entityType: "crew_assignment", entityId: a.id });
     await recordAudit(tx, actor, { action: "cancel", entityType: "crew_assignment", entityId: a.id, summary: `Took ${a.worker.name} off ${a.event.name} · ${why}` }, meta);
@@ -129,14 +129,14 @@ export async function respondToBooking(db: Db, actor: Actor, assignmentId: strin
   return db.$transaction(async (tx) => {
     if (actor.accountType !== "LABOUR") throw new ForbiddenError("Only the crew member can answer.");
     const a = await tx.crewAssignment.findFirst({ where: { AND: [{ id: assignmentId }, crewAssignmentWhere(actor)] }, include: { worker: { select: { name: true } }, event: { select: { name: true } } } });
-    if (!a) throw new NotFoundError("That booking");
-    if (a.status !== "ASSIGNED") throw new ConflictError(a.status === "CONFIRMED" ? "You have already accepted. Please call the manager to change it." : "This booking is closed.");
+    if (!a) throw new NotFoundError("That event");
+    if (a.status !== "ASSIGNED") throw new ConflictError(a.status === "CONFIRMED" ? "You have already accepted. Please call the manager to change it." : "This event is closed.");
     await tx.crewAssignment.update({ where: { id: a.id }, data: { status: accept ? "CONFIRMED" : "DECLINED", respondedAt: new Date(), declineReason: accept ? null : why } });
     await notify(tx, await bookingTeamUserIds(tx, a.eventId), {
       type: accept ? "crew.accepted" : "crew.declined",
       title: accept ? `${a.worker.name} accepted ${a.event.name}` : `${a.worker.name} can't do ${a.event.name}`,
       body: accept ? a.duty : `${a.duty} · ${why}`,
-      link: `/bookings/${a.eventId}?tab=crew`,
+      link: `/events/${a.eventId}?tab=crew`,
       entityType: "crew_assignment",
       entityId: a.id,
     });

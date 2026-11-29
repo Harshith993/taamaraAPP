@@ -24,7 +24,7 @@ export async function removeCrewAction(assignmentId: string, reason: string): Pr
   try {
     await removeCrew(db, actor, assignmentId, reason, await requestMeta());
     refresh();
-    return { ok: true, message: "Taken off the booking. They have been told." };
+    return { ok: true, message: "Taken off the event. They have been told." };
   } catch (err) {
     return toActionError(err);
   }

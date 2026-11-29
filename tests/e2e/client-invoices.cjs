@@ -20,7 +20,7 @@ async function setSwitch(page, on) {
   const { browser, signIn } = await launch();
   const [ev] = await query(`SELECT id FROM events WHERE name = 'Neha & Vivek pre-wedding shoot'`);
   const [wedding] = await query(`SELECT id FROM events WHERE name = 'Aditi & Karan'`);
-  const money = `${BASE}/bookings/${ev.id}?tab=money`;
+  const money = `${BASE}/events/${ev.id}?tab=money`;
   const panelOf = (page, name) => page.locator("section", { has: page.getByRole("heading", { name }) });
   try {
     {
@@ -53,7 +53,7 @@ async function setSwitch(page, on) {
       const panel = panelOf(page, /^Client GST invoices/);
       await panel.waitFor({ timeout: 10000 });
       const issued = await query(`SELECT count(*)::int AS n FROM client_invoices WHERE "eventId" = $1 AND status <> 'CANCELLED'`, [ev.id]);
-      check("no live invoice on the booking before the check", issued[0].n === 0, String(issued[0].n));
+      check("no live invoice on the event before the check", issued[0].n === 0, String(issued[0].n));
       await panel.getByRole("button", { name: "Edit billing details" }).click();
       await panel.locator('input[name="address"]').fill("22 Civil Lines");
       await panel.locator('select[name="stateCode"]').selectOption("08");
@@ -64,7 +64,7 @@ async function setSwitch(page, on) {
       await panel.getByRole("checkbox", { name: /Pre-wedding shoot package/ }).check();
       await panel.getByRole("button", { name: "Save draft" }).click();
       await panel.getByRole("button", { name: "Issue", exact: true }).waitFor({ timeout: 10000 });
-      check("a draft is made from the booking's charges", /DRAFT/.test(await panel.textContent()));
+      check("a draft is made from the event's charges", /DRAFT/.test(await panel.textContent()));
       await panel.getByRole("button", { name: "Issue", exact: true }).click();
       await panel.getByRole("button", { name: "Issue invoice" }).click();
       // The list refreshes at once, so wait for the database rather than the passing message.
@@ -89,7 +89,7 @@ async function setSwitch(page, on) {
     }
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in");
-      await page.goto(`${BASE}/bookings/${wedding.id}?tab=money`);
+      await page.goto(`${BASE}/events/${wedding.id}?tab=money`);
       check("managers never see client invoices", (await panelOf(page, /^Client GST invoices/).count()) === 0);
       const [inv] = await query(`SELECT id FROM client_invoices WHERE "eventId" = $1 AND status = 'ISSUED'`, [ev.id]);
       await page.goto(`${BASE}/invoices/client/${inv.id}`);

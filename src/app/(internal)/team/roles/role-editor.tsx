@@ -9,7 +9,7 @@ import { updateRoleGrantsAction } from "../actions";
 /** Powers that stay with owners whatever is ticked here. */
 const OWNER_ONLY = new Set(["admin.users", "admin.settings", "approvals.decide", "quotes.approve", "bookings.assignTeam", "bookings.cancel", "bookings.delete", "documents.confidential", "audit.view"]);
 
-const SCOPE_WORDS: Record<Scope, string> = { ALL: "All records", ASSIGNED: "Their bookings", OWN: "Their own" };
+const SCOPE_WORDS: Record<Scope, string> = { ALL: "All records", ASSIGNED: "Their events", OWN: "Their own" };
 
 export interface EditableRole {
   key: string;

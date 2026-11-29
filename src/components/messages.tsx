@@ -95,7 +95,7 @@ export async function MessagesHome({ actor }: { actor: Actor }) {
       <Panel title={`Conversations · ${channels.length}`}>
         {channels.length === 0 ? (
           <EmptyState title="No conversations yet">
-            {actor.accountType === "INTERNAL" ? "Start one from a booking: Team chat, Crew chat, or Message on a vendor." : actor.accountType === "VENDOR" ? "Message the team from one of your jobs." : "Open the crew chat from Today."}
+            {actor.accountType === "INTERNAL" ? "Start one from an event: Team chat, Crew chat, or Message on a vendor." : actor.accountType === "VENDOR" ? "Message the team from one of your jobs." : "Open the crew chat from Today."}
           </EmptyState>
         ) : (
           <ul>
@@ -163,7 +163,7 @@ export async function ThreadView({ actor, channelId }: { actor: Actor; channelId
           ← All messages
         </Link>
         {t.event && actor.accountType === "INTERNAL" && (
-          <Link href={`/bookings/${t.event.id}`} className="group inline-flex items-center gap-1 text-[13.5px] font-semibold text-plum no-underline">Open booking <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span></Link>
+          <Link href={`/events/${t.event.id}`} className="group inline-flex items-center gap-1 text-[13.5px] font-semibold text-plum no-underline">Open event <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span></Link>
         )}
       </div>
       <section aria-label={t.name} className="flex flex-col rounded-2xl shadow-[var(--shadow-card)] border border-line bg-paper">

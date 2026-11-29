@@ -9,7 +9,7 @@ import { signOutAction } from "@/app/actions/auth";
 import { NAV_GROUPS, NAV_ICONS, type NavItem } from "./nav-icons";
 import { isActive } from "./sidebar";
 
-const PRIORITY = ["/home", "/bookings", "/approvals", "/event-day", "/calendar", "/money", "/expenses", "/vendors"];
+const PRIORITY = ["/home", "/events", "/approvals", "/event-day", "/calendar", "/money", "/expenses", "/vendors"];
 
 export function MobileNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -85,7 +85,10 @@ export function MobileNav({ items }: { items: NavItem[] }) {
                 </div>
               );
             })}
-            <form action={signOutAction} className="mt-5">
+            <Link href="/set-password" onClick={() => setOpen(false)} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full border border-line text-[14.5px] font-semibold text-ink no-underline">
+              Change my password
+            </Link>
+            <form action={signOutAction} className="mt-2">
               <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line text-[14.5px] font-semibold text-ink">
                 <LogOut aria-hidden className="size-[18px]" /> Sign out
               </button>

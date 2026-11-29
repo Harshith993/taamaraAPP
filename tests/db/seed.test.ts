@@ -25,7 +25,7 @@ describe("reference seed", () => {
     expect(owner.permissions).toHaveLength(0);
   });
 
-  it("colours every vendor department and booking type", async () => {
+  it("colours every vendor department and event type", async () => {
     const cats = await testDb.vendorCategory.findMany();
     expect(cats.length).toBeGreaterThanOrEqual(12);
     for (const c of cats) expect(c.color).toMatch(/^#[0-9A-F]{6}$/i);

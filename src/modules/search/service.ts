@@ -35,7 +35,7 @@ export async function globalSearch(db: Db, actor: Actor, query: string): Promise
   ]);
   const day = (d: Date | null) => (d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "date to be set");
   return [
-    ...events.map((e) => ({ kind: "booking" as const, id: e.id, title: e.name, detail: `${e.code} · ${e.client?.name ?? "client"} · ${day(e.startDate)}`, href: `/bookings/${e.id}` })),
+    ...events.map((e) => ({ kind: "booking" as const, id: e.id, title: e.name, detail: `${e.code} · ${e.client?.name ?? "client"} · ${day(e.startDate)}`, href: `/events/${e.id}` })),
     ...vendors.map((v) => ({ kind: "vendor" as const, id: v.id, title: v.companyName, detail: v.contactName ? `Vendor · ${v.contactName}` : "Vendor", href: `/vendors/${v.id}` })),
     ...workers.map((w) => ({ kind: "crew" as const, id: w.id, title: w.name, detail: w.city ? `Crew · ${w.city}` : "Crew", href: `/roster/${w.id}` })),
   ];

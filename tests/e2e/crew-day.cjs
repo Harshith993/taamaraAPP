@@ -26,9 +26,9 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
     // 1. Manager hires Arjun
     {
       const { ctx, page } = await signIn("priya@demo.taamara.in");
-      await page.goto(`${BASE}/bookings`);
+      await page.goto(`${BASE}/events`);
       await page.locator("table a", { hasText: BOOKING }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       bookingUrl = page.url().split("?")[0];
       await page.goto(`${bookingUrl}?tab=crew`);
       await page.getByRole("button", { name: "+ Add crew" }).click();
@@ -38,7 +38,7 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
       await page.fill('input[name="duty"]', "Lights and reflector");
       await page.fill('input[name="agreedPay"]', "750");
       await page.screenshot({ path: `${out}/40-add-crew.png`, fullPage: true });
-      await page.getByRole("button", { name: "Add to booking" }).click();
+      await page.getByRole("button", { name: "Add to event" }).click();
       await page.getByText(/Added\. Note: Arjun Prajapat is also booked/).waitFor({ timeout: 10000 });
       check("manager adds crew with the warning shown", true);
       const shown = await page
@@ -52,13 +52,13 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
     // 2. Arjun accepts on his phone
     {
       const { ctx, page } = await signIn("99220 00005", PHONE);
-      const offer = page.locator('section[aria-label^="New booking"]').filter({ hasText: BOOKING });
-      check("crew sees the new booking with pay", (await offer.count()) === 1 && /₹750/.test(await offer.textContent()));
+      const offer = page.locator('section[aria-label^="New event"]').filter({ hasText: BOOKING });
+      check("crew sees the new event with pay", (await offer.count()) === 1 && /₹750/.test(await offer.textContent()));
       await page.screenshot({ path: `${out}/41-crew-offer.png`, fullPage: true });
       await offer.getByRole("button", { name: "Accept" }).click();
       await page.getByText("Accepted. See you there!").waitFor({ timeout: 10000 }).catch(() => {});
-      await page.waitForFunction(() => !document.querySelector('section[aria-label^="New booking"]'), null, { timeout: 10000 }).catch(() => {});
-      check("accepting removes the offer", (await page.locator('section[aria-label^="New booking"]').filter({ hasText: BOOKING }).count()) === 0);
+      await page.waitForFunction(() => !document.querySelector('section[aria-label^="New event"]'), null, { timeout: 10000 }).catch(() => {});
+      check("accepting removes the offer", (await page.locator('section[aria-label^="New event"]').filter({ hasText: BOOKING }).count()) === 0);
       await ctx.close();
     }
 
@@ -119,7 +119,7 @@ const { BASE, PHONE, IPAD, launch, checker, query } = require("./lib.cjs");
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Event day" }).click();
       await page.waitForURL(/\/event-day/);
       const body = await page.textContent("main");
-      check("event day shows today's booking, crew and vendors", /Kabir's 1st Birthday/.test(body) && /Vikas Jangid/.test(body) && /Gulmohar Decor/.test(body));
+      check("event day shows today's event, crew and vendors", /Kabir's 1st Birthday/.test(body) && /Vikas Jangid/.test(body) && /Gulmohar Decor/.test(body));
       const bg = await page.evaluate(() => getComputedStyle(document.querySelector("main").parentElement).backgroundColor);
       check("event day is in night mode", bg === "rgb(18, 10, 16)", bg);
       check("event day has no attendance buttons", (await page.getByRole("group", { name: /^Attendance for/ }).count()) === 0 && (await page.getByRole("button", { name: /^(Present|Late|Absent)$/ }).count()) === 0);

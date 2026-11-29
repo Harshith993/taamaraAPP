@@ -89,8 +89,8 @@ export async function preparePayment(db: Db, actor: Actor, input: PreparePayment
       summary = `${party} · invoice ${inv.invoiceNumber}${inv.workOrder ? ` · ${inv.workOrder.assignment.event.name}` : ""}`;
     } else {
       const a = await tx.crewAssignment.findUnique({ where: { id: v.assignmentId }, include: { worker: { select: { id: true, name: true } }, event: { select: { name: true } } } });
-      if (!a) throw new NotFoundError("That crew booking");
-      if (!["CONFIRMED", "COMPLETED"].includes(a.status)) throw new ConflictError("Only crew who were on the booking can be paid.");
+      if (!a) throw new NotFoundError("That crew assignment");
+      if (!["CONFIRMED", "COMPLETED"].includes(a.status)) throw new ConflictError("Only crew who were on the event can be paid.");
       left = (await crewOwed(tx, a.id)).left;
       party = a.worker.name;
       data = { eventId: a.eventId, partyType: "WORKER", workerId: a.worker.id, crewAssignmentId: a.id };
@@ -182,12 +182,12 @@ export async function recordReceipt(db: Db, actor: Actor, input: z.input<typeof 
   assertCan(actor, "payments.recordIn", "You can't record client payments.");
   return db.$transaction(async (tx) => {
     const ev = await tx.event.findUnique({ where: { id: v.eventId }, select: { name: true, clientId: true, client: { select: { name: true } } } });
-    if (!ev) throw new NotFoundError("That booking");
+    if (!ev) throw new NotFoundError("That event");
     await assertBookingOpen(tx, v.eventId);
     const p = await tx.payment.create({
       data: { direction: "IN", eventId: v.eventId, partyType: "CLIENT", clientId: ev.clientId, amount: v.amount, tdsAmount: tds, method: v.method, reference: v.reference || null, paidOn: new Date(`${v.paidOn}T00:00:00Z`), note: v.note || null, status: "PAID", requestedById: actor.userId, paidById: actor.userId },
     });
-    await notify(tx, await ownerUserIds(tx), { type: "payment.received", title: `Received ${formatINR(v.amount)} from ${ev.client.name}`, body: ev.name, link: `/bookings/${v.eventId}?tab=money`, entityType: "payment", entityId: p.id }, { exceptUserId: actor.userId });
+    await notify(tx, await ownerUserIds(tx), { type: "payment.received", title: `Received ${formatINR(v.amount)} from ${ev.client.name}`, body: ev.name, link: `/events/${v.eventId}?tab=money`, entityType: "payment", entityId: p.id }, { exceptUserId: actor.userId });
     await recordAudit(tx, actor, { action: "receive", entityType: "payment", entityId: p.id, summary: `Received ${formatINR(v.amount)}${tds ? ` (+ TDS ${formatINR(tds, { decimals: true })})` : ""} from ${ev.client.name} for ${ev.name} by ${v.method.toLowerCase()}`, financial: true }, meta);
     return { id: p.id };
   });
@@ -207,7 +207,7 @@ export async function addCharge(db: Db, actor: Actor, input: z.input<typeof char
   assertCan(actor, "finance.billing", "Only hosts and the accountant set what the client is charged.");
   return db.$transaction(async (tx) => {
     const ev = await tx.event.findUnique({ where: { id: v.eventId }, select: { name: true, clientId: true, status: true } });
-    if (!ev) throw new NotFoundError("That booking");
+    if (!ev) throw new NotFoundError("That event");
     await assertBookingOpen(tx, v.eventId);
     const c = await tx.clientCharge.create({ data: { eventId: v.eventId, clientId: ev.clientId, description: v.description, amount: v.amount, gstRate: v.gstRate, sacCode: v.sacCode || "998596", createdById: actor.userId } });
     await recordAudit(tx, actor, { action: "create", entityType: "client_charge", entityId: c.id, summary: `Charge on ${ev.name}: ${v.description} ${formatINR(v.amount)} + GST ${v.gstRate}%`, financial: true }, meta);
@@ -238,12 +238,12 @@ export async function requestAdjustment(db: Db, actor: Actor, input: z.input<typ
   staff(actor);
   return db.$transaction(async (tx) => {
     const a = await tx.crewAssignment.findUnique({ where: { id: v.assignmentId }, include: { worker: { select: { name: true } }, event: { select: { name: true } } } });
-    if (!a) throw new NotFoundError("That crew booking");
+    if (!a) throw new NotFoundError("That crew assignment");
     // The people running the booking: anyone who hires crew on it or runs its event day.
     const permission = actor.grants.has("crew.assign") ? "crew.assign" : "eventDay.run";
     assertCan(actor, permission, "You can't ask for crew extras.");
     await assertEventAccess(tx, actor, a.eventId, permission);
-    if (!["CONFIRMED", "COMPLETED"].includes(a.status)) throw new ConflictError("Extras are for crew who are on the booking.");
+    if (!["CONFIRMED", "COMPLETED"].includes(a.status)) throw new ConflictError("Extras are for crew who are on the event.");
     await assertBookingOpen(tx, a.eventId);
     const adj = await tx.crewPayAdjustment.create({ data: { assignmentId: a.id, type: v.type, amount: v.amount, reason: v.reason, requestedById: actor.userId } });
     const summary = `${a.worker.name} · ${v.type === "EXTRA" ? "extra" : "deduction"} · ${v.reason}`;

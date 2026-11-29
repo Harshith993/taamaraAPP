@@ -22,7 +22,7 @@ beforeAll(async () => {
   accountant = await actorOf(await makeUser({ name: "CT Accountant", roleKey: "ACCOUNTANT" }));
   const ev = await makeEvent({ name: "CT Sangeet" });
   eventId = ev.id;
-  otherEventId = (await makeEvent({ name: "CT Other booking" })).id;
+  otherEventId = (await makeEvent({ name: "CT Other event" })).id;
   const d = day(0);
   fnId = (await testDb.eventFunction.create({ data: { eventId, name: "Sangeet", date: new Date(`${d}T00:00:00Z`), startsAt: new Date(`${d}T19:00:00${IST}`) } })).id;
   const otherFn = await testDb.eventFunction.create({ data: { eventId: otherEventId, name: "Dinner", date: new Date(`${d}T00:00:00Z`), startsAt: new Date(`${d}T20:00:00${IST}`) } });
@@ -49,7 +49,7 @@ beforeAll(async () => {
 });
 afterAll(() => testDb.$disconnect());
 
-describe("putting crew on a booking", () => {
+describe("putting crew on an event", () => {
   it("the manager hires with pay and a shift; the crew member is told", async () => {
     const r = await assignCrew(testDb, manager, { eventId, workerId, duty: "Stage drapes", agreedPay: 1000, shifts: [{ functionId: fnId, reportTime: "17:30", location: "Gate 2" }] });
     expect(r.warning).toBeNull();
@@ -58,16 +58,16 @@ describe("putting crew on a booking", () => {
     expect(Number(a.agreedPay)).toBe(1000);
     expect(a.shifts[0].reportAt.toISOString()).toBe(new Date(`${day(0)}T17:30:00${IST}`).toISOString());
     expect(await testDb.notification.count({ where: { userId: crew.userId, type: "crew.assigned" } })).toBe(1);
-    await expect(assignCrew(testDb, manager, { eventId, workerId, duty: "Again", agreedPay: 1, shifts: [{ functionId: fnId, reportTime: "17:30" }] })).rejects.toThrow(/already on this booking/);
+    await expect(assignCrew(testDb, manager, { eventId, workerId, duty: "Again", agreedPay: 1, shifts: [{ functionId: fnId, reportTime: "17:30" }] })).rejects.toThrow(/already on this event/);
   });
 
-  it("warns about double bookings and refuses days off", async () => {
+  it("warns about double events and refuses days off", async () => {
     const r = await assignCrew(testDb, manager, { eventId, workerId: otherWorkerId, duty: "Helper", agreedPay: 700, shifts: [{ functionId: fnId, reportTime: "18:00" }] });
-    expect(r.warning).toMatch(/also booked for CT Other booking/);
+    expect(r.warning).toMatch(/also booked for CT Other event/);
     await expect(assignCrew(testDb, manager, { eventId, workerId: offWorkerId, duty: "Helper", agreedPay: 700, shifts: [{ functionId: fnId, reportTime: "18:00" }] })).rejects.toThrow(/not available.*Family wedding/);
   });
 
-  it("refuses people who don't run the booking", async () => {
+  it("refuses people who don't run the event", async () => {
     await expect(assignCrew(testDb, otherManager, { eventId, workerId: offWorkerId, duty: "Helper", agreedPay: 1, shifts: [{ functionId: fnId, reportTime: "18:00" }] })).rejects.toThrow(/access/);
     await expect(assignCrew(testDb, supervisor, { eventId, workerId: offWorkerId, duty: "Helper", agreedPay: 1, shifts: [{ functionId: fnId, reportTime: "18:00" }] })).rejects.toThrow(/can't add crew/);
   });
@@ -142,7 +142,7 @@ describe("no attendance (D52)", () => {
 describe("tasks", () => {
   let taskId: string;
 
-  it("the manager adds a task for crew on the booking", async () => {
+  it("the manager adds a task for crew on the event", async () => {
     const people = await assignableForBooking(testDb, eventId);
     expect(people.map((p) => p.name)).toEqual(expect.arrayContaining(["CT Manager", "CT Supervisor", "CT Sunil"]));
     expect(people.some((p) => p.name === "CT Manoj")).toBe(false); // took him off
@@ -152,8 +152,8 @@ describe("tasks", () => {
     expect(t.status).toBe("ASSIGNED");
     expect(t.reviewerId).toBe(manager.userId);
     expect(await testDb.notification.count({ where: { userId: crew.userId, type: "task.assigned" } })).toBe(1);
-    await expect(createTask(testDb, manager, { eventId, title: "For a stranger", assigneeId: otherCrew.userId })).rejects.toThrow(/someone on this booking/);
-    await expect(createTask(testDb, otherManager, { eventId, title: "Not my booking" })).rejects.toThrow(/access/);
+    await expect(createTask(testDb, manager, { eventId, title: "For a stranger", assigneeId: otherCrew.userId })).rejects.toThrow(/someone on this event/);
+    await expect(createTask(testDb, otherManager, { eventId, title: "Not my event" })).rejects.toThrow(/access/);
   });
 
   it("a task that needs proof can't be done without a photo, then waits to be checked", async () => {

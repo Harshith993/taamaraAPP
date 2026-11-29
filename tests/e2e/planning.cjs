@@ -16,23 +16,23 @@ const { BASE, IPAD, launch, checker } = require("./lib.cjs");
     // 1. Owner: team, details, function
     {
       const { ctx, page } = await signIn("98000 00001");
-      await page.goto(`${BASE}/bookings?range=all`);
+      await page.goto(`${BASE}/events?range=all`);
       await page.locator("table a", { hasText: BOOKING }).first().click();
-      await page.waitForURL(/\/bookings\/[0-9a-f-]{36}/);
+      await page.waitForURL(/\/events\/[0-9a-f-]{36}/);
       url = page.url().split("?")[0];
       await page.getByRole("button", { name: "Change team" }).click();
       const ramesh = page.locator("fieldset", { hasText: "Supervisors" }).locator("label", { hasText: "Ramesh Kumar" });
       if (!(await ramesh.locator("input").isChecked())) await ramesh.click();
       await page.getByRole("button", { name: "Save team" }).click();
       await page.waitForFunction(() => /Supervisor:\s*Ramesh Kumar/.test(document.querySelector("main").textContent), null, { timeout: 10000 });
-      check("owner puts a supervisor on the booking", true);
+      check("owner puts a supervisor on the event", true);
 
       await page.getByRole("button", { name: "Edit details" }).click();
       await page.selectOption('select[name="status"]', "CONFIRMED");
       await page.fill('input[name="expectedGuests"]', "70");
       await page.getByRole("button", { name: "Save", exact: true }).click();
       await page.waitForFunction(() => /CONFIRMED/.test(document.querySelector("main").textContent), null, { timeout: 10000 });
-      check("owner confirms the booking", true);
+      check("owner confirms the event", true);
 
       await page.locator('ul li', { hasText: "Anniversary dinner" }).getByRole("button", { name: "Edit" }).click();
       await page.selectOption('select[name="venueId"]', { label: "Hotel Marigold Banquet" });

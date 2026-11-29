@@ -45,7 +45,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
       <div>
         <h1 className="font-condensed text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">Expenses</h1>
         <p className="mt-1 text-[15px] text-ink-quiet">
-          Small spends on a booking: tea, transport, last-minute buys. Attach the bill for every expense, however small; a host approves; money from your own pocket is repaid. Spending from a cash advance comes off what is left on it.
+          Small spends on an event: tea, transport, last-minute buys. Attach the bill for every expense, however small; a host approves; money from your own pocket is repaid. Spending from a cash advance comes off what is left on it.
         </p>
       </div>
       <ExpenseForm bookings={bookings} categories={categories} allowNoBooking={actor.grants.get("expenses.record") === "ALL"} today={todayInIndia()} advances={advances.map((a) => ({ id: a.id, label: `Cash advance: ${a.purpose} (${formatINR(a.left)} left)`, eventId: a.event?.id ?? null, left: a.left }))} startAdvance={startAdvance} />
@@ -75,7 +75,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                     {e.event ? (
                       <>
                         {" · "}
-                        <Link href={`/bookings/${e.event.id}?tab=money`}>{e.event.name}</Link>
+                        <Link href={`/events/${e.event.id}?tab=money`}>{e.event.name}</Link>
                       </>
                     ) : (
                       " · company"

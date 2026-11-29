@@ -10,7 +10,7 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
   const { browser, signIn } = await launch();
   const [ev] = await query(`SELECT id FROM events WHERE name = 'Infotech Diwali Night'`);
   const [settled] = await query(`SELECT id FROM events WHERE name = 'Mittal Engagement'`);
-  const url = `${BASE}/bookings/${ev.id}?tab=money`;
+  const url = `${BASE}/events/${ev.id}?tab=money`;
   const panelOf = (page, name) => page.locator("section", { has: page.getByRole("heading", { name }) });
   try {
     {
@@ -20,7 +20,7 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
       await panel.waitFor({ timeout: 10000 });
       const text = await panel.textContent();
       check("the accountant sees the settlement checklist", /The client has paid in full/.test(text) && /Vendors are paid/.test(text));
-      check("only owners get the settle button", (await panel.getByRole("button", { name: "Settle booking" }).count()) === 0);
+      check("only owners get the settle button", (await panel.getByRole("button", { name: "Settle event" }).count()) === 0);
       const owed = text.match(/still owes ₹([\d,]+(?:\.\d+)?)/);
       if (owed) {
         check("it says what the client still owes", owed[1] === "3,55,200.00", owed[1]);
@@ -38,19 +38,19 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
       const { ctx, page } = await signIn("98000 00001");
       await page.goto(url);
       const panel = panelOf(page, "Ready to settle");
-      await panel.getByRole("button", { name: "Settle booking" }).click();
+      await panel.getByRole("button", { name: "Settle event" }).click();
       await panel.locator('input[name^="settle-"]').fill("All paid, books closed");
       await panel.getByRole("button", { name: "Settle and lock" }).click();
       await panelOf(page, "Settled").waitFor({ timeout: 10000 });
       const text = await panelOf(page, "Settled").textContent();
       check("an owner settles it; the final figures show", /margin/i.test(text) && /All paid, books closed/.test(text));
       const [row] = await query(`SELECT status, "settledAt" FROM events WHERE id = $1`, [ev.id]);
-      check("the booking is SETTLED in the database", row.status === "SETTLED" && row.settledAt !== null, row.status);
+      check("the event is SETTLED in the database", row.status === "SETTLED" && row.settledAt !== null, row.status);
       check("money buttons are gone once settled", (await page.getByRole("button", { name: /Record a payment received|Add a charge/ }).count()) === 0);
       await page.screenshot({ path: `${out}/s1-settled.png`, fullPage: true });
 
-      await page.goto(`${BASE}/bookings/${settled.id}?tab=money`);
-      check("the seeded settled booking shows its final margin", /₹4,35,000/.test(await panelOf(page, "Settled").textContent()));
+      await page.goto(`${BASE}/events/${settled.id}?tab=money`);
+      check("the seeded settled event shows its final margin", /₹4,35,000/.test(await panelOf(page, "Settled").textContent()));
 
       await page.goto(`${BASE}/money`);
       const pnl = panelOf(page, /^Month by month/);
@@ -67,7 +67,7 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
       const { ctx, page } = await signIn("aman@demo.taamara.in");
       await page.goto(url);
       const body = await page.locator("main").textContent();
-      check("the manager sees it is settled, without client figures", /This booking is settled/.test(body) && !/Client still owes|Billed \(before GST\)/.test(body));
+      check("the manager sees it is settled, without client figures", /This event is settled/.test(body) && !/Client still owes|Billed \(before GST\)/.test(body));
       await ctx.close();
     }
     {
@@ -76,7 +76,7 @@ const { BASE, PHONE, launch, checker, query } = require("./lib.cjs");
       const panel = panelOf(page, "Settled");
       await panel.getByRole("button", { name: "Reopen" }).click();
       await panel.locator('input[name^="reopen-"]').fill("Checking the reopen flow");
-      await panel.getByRole("button", { name: "Reopen booking" }).click();
+      await panel.getByRole("button", { name: "Reopen event" }).click();
       await panelOf(page, "Ready to settle").waitFor({ timeout: 10000 });
       const [row] = await query(`SELECT status FROM events WHERE id = $1`, [ev.id]);
       check("the co-founder reopens it on a phone, with a reason", row.status === "COMPLETED", row.status);

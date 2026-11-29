@@ -137,7 +137,7 @@ export function AddTaskForm({ eventId, people, functions }: { eventId: string; p
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field className="sm:col-span-2" label="What needs doing" name="title" placeholder="Stage side drapes in ivory" error={fe.title} />
         <SelectField label="For" name="assigneeId" error={fe.assigneeId} options={[{ value: "", label: "Nobody yet" }, ...people.map((p) => ({ value: p.id, label: `${p.name} · ${p.group}` }))]} />
-        <SelectField label="Function" name="functionId" options={[{ value: "", label: "Whole booking" }, ...functions.map((f) => ({ value: f.id, label: f.name }))]} />
+        <SelectField label="Function" name="functionId" options={[{ value: "", label: "Whole event" }, ...functions.map((f) => ({ value: f.id, label: f.name }))]} />
         <Field label="Due day" name="dueDate" type="date" />
         <Field label="Due time" name="dueTime" type="time" />
         <SelectField

@@ -90,10 +90,10 @@ export async function submitBudgetAction(eventId: string) {
 
 export async function settleBookingAction(eventId: string, note: string) {
   const actor = await requireActor();
-  return run(async () => settleBooking(db, actor, eventId, { note }, await requestMeta()), "Settled. The booking's money is now locked.");
+  return run(async () => settleBooking(db, actor, eventId, { note }, await requestMeta()), "Settled. The event's money is now locked.");
 }
 
 export async function reopenBookingAction(eventId: string, reason: string) {
   const actor = await requireActor();
-  return run(async () => reopenBooking(db, actor, eventId, { reason }, await requestMeta()), "Reopened. The booking is back to completed.");
+  return run(async () => reopenBooking(db, actor, eventId, { reason }, await requestMeta()), "Reopened. The event is back to completed.");
 }

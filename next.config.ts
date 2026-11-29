@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // D72: "bookings" are called "events"; old links (bookmarks, notifications, messages) still work.
+  async redirects() {
+    return [
+      { source: "/bookings", destination: "/events", permanent: true },
+      { source: "/bookings/:path*", destination: "/events/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

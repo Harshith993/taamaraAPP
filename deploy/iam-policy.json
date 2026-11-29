@@ -25,6 +25,12 @@
       "Action": ["ses:SendEmail"],
       "Resource": "*",
       "Condition": { "StringEquals": { "ses:FromAddress": "no-reply@taamara.in" } }
+    },
+    {
+      "Sid": "PasswordResetTexts",
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "*"
     }
   ]
 }
