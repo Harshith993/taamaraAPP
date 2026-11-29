@@ -125,6 +125,15 @@ function overlayScript(opts) {
       hl.classList.toggle("spot", !!spot);
     },
     cursor(show) { ensure(); cursor.style.opacity = show ? 1 : 0; },
+    // While the camera is zoomed in, keep the caption inside the zoomed area and at its usual size.
+    place(x, bottom, scale, maxWidth) {
+      ensure();
+      if (x === null) {
+        Object.assign(cap.style, { left: "", bottom: "", maxWidth: "", transform: "", transformOrigin: "" });
+        return;
+      }
+      Object.assign(cap.style, { left: x + "px", bottom: bottom + "px", maxWidth: maxWidth + "px", transformOrigin: "50% 100%", transform: `translate(-50%,0) scale(${1 / scale})` });
+    },
   };
   ensure();
 }
@@ -334,11 +343,17 @@ class Director {
       const { width: W, height: H } = this.viewport;
       const scale = Math.max(1, Math.min(1.45, (0.7 * W) / (b.width + 40), (0.62 * H) / (b.height + 40)));
       if (scale >= 1.12) {
+        // The same window the stitcher will crop to (scripts/demo/stitch.cjs, zoomFilter).
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        const wx = Math.max(0, Math.min(W - W / scale, cx - W / scale / 2));
+        const wy = Math.max(0, Math.min(H - H / scale, cy - H / scale / 2));
+        await this.page.evaluate(([x, bottom, sc, mw]) => window.__demo.place(x, bottom, sc, mw), [wx + W / scale / 2, H - (wy + H / scale) + 26 / scale, scale, (W * 0.74)]);
         const from = Date.now();
         await this.wait(read);
-        this.zooms.push({ from, to: Date.now(), scale: +scale.toFixed(3), cx: Math.round(b.x + b.width / 2), cy: Math.round(b.y + b.height / 2) });
+        this.zooms.push({ from, to: Date.now(), scale: +scale.toFixed(3), cx: Math.round(cx), cy: Math.round(cy) });
         await this.unhl();
-        await this.wait(700);
+        await this.wait(900);
+        await this.page.evaluate(() => window.__demo.place(null)).catch(() => {});
         return;
       }
     }
