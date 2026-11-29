@@ -13,7 +13,7 @@ const HOST = "98000 00001";
 
 (async () => {
   const workDir = process.argv[2] || "/tmp/demo-host";
-  const demo = new Demo("For hosts", { workDir, frame: "desktop", speed: 1.25 });
+  const demo = new Demo("For hosts", { workDir, frame: "desktop", speed: 1.25, chapters: 25 });
   const media = await makeMedia(path.join(workDir, "media"));
   await demo.open();
   await prep.clientInvoicesOn();
@@ -39,12 +39,8 @@ const HOST = "98000 00001";
       await d.wait(500);
     }
   };
-  const look = async (d, target, html, hold = 0) => {
-    await d.say(html);
-    await d.point(target, { hold: 400 });
-    await d.wait(Math.max(hold, 900 + html.replace(/<[^>]+>/g, "").length * 44));
-    await d.unhl();
-  };
+  // Spotlight + caption + a camera glide in on it (scripts/demo/lib.cjs, Director.focus).
+  const look = (d, target, html, hold = 0) => d.focus(target, html, { hold });
   const cancelForm = async (d) => {
     const c = d.page.getByRole("button", { name: "Cancel", exact: true }).first();
     if (await c.count()) await d.click(c, { after: 800 });
@@ -58,6 +54,7 @@ const HOST = "98000 00001";
     await d.page.reload({ waitUntil: "domcontentloaded" });
     await d.wait(3800);
     await d.caption("The lotus blooms once per visit, then settles into the header. A tap skips it.", 3500);
+    await look(d, link(d, "Forgot your password?"), "Forgot a password? Anyone can reset their own with a <b>code texted to their phone</b>. No need to ask a host.", 4200);
     await d.say("Hosts sign in with their <b>mobile number</b> (or email) and password.");
     await d.type('input[name="login"]', "98000 00001", { delay: 80 });
     await d.type('input[name="password"]', "Taamara@2026", { delay: 60 });

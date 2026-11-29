@@ -117,4 +117,23 @@ async function clientInvoicesOn() {
   });
 }
 
-module.exports = { clientInvoicesOn, BOOKING, SCOPE, bookingUrl, as, inviteQuote, approveAndOrder, signOff, messageVendor };
+/** The reset code just texted to a number (the local SMS driver only logs it; it is in the database). */
+async function resetCode(phone) {
+  for (let i = 0; i < 20; i++) {
+    const [row] = await query(`SELECT value FROM verifications WHERE identifier = $1 ORDER BY "createdAt" DESC LIMIT 1`, [`phone-number-reset-${phone}`]);
+    if (row) return row.value.split(":")[0];
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return null;
+}
+
+/** Puts the demo password back after a reset on camera (copies the hash from the host's demo login). */
+async function restorePassword(phone) {
+  await query(
+    `UPDATE accounts SET password = (SELECT a.password FROM accounts a JOIN users u ON u.id = a."userId" WHERE u."phoneNumber" = '+919800000001' AND a."providerId" = 'credential')
+     WHERE "providerId" = 'credential' AND "userId" = (SELECT id FROM users WHERE "phoneNumber" = $1)`,
+    [phone],
+  );
+}
+
+module.exports = { clientInvoicesOn, resetCode, restorePassword, BOOKING, SCOPE, bookingUrl, as, inviteQuote, approveAndOrder, signOff, messageVendor };

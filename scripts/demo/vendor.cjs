@@ -9,12 +9,14 @@ const prep = require("./prep.cjs");
 const { makeMedia } = require("./media.cjs");
 
 const VENDOR = "98110 00005";
+const VENDOR_E164 = "+919811000005";
+const NEW_PASSWORD = "Roshni@2027";
 const NAHARGARH = { latitude: 26.9373, longitude: 75.8155 };
 const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
 
 (async () => {
   const workDir = process.argv[2] || "/tmp/demo-vendor";
-  const demo = new Demo("For vendors", { workDir, frame: "phone", speed: 1.1 });
+  const demo = new Demo("For vendors", { workDir, frame: "phone", speed: 1.1, chapters: 10 });
   const media = await makeMedia(path.join(workDir, "media"));
   await demo.open();
   const tabs = (d) => d.page.getByRole("navigation", { name: "Sections" });
@@ -34,27 +36,38 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     await d.wait(3600);
 
     await d.card("Step 1", "Sign in", "Open the link we send you. Add it to your home screen to use it like an app.");
-    await d.caption("Type the <b>mobile number</b> we have for your company.");
-    await d.type('input[name="login"]', "98110 00005", { delay: 90 });
-    await d.caption("Then your <b>password</b>. Forgot it? Tap <b>Forgot your password?</b> and we'll text you a code.", 3200);
-    await d.type('input[name="password"]', "Taamara@2026", { delay: 70 });
+    await d.caption("Sign in with the <b>mobile number</b> we have for your company, and your password.", 3400);
+    await d.focus(d.page.getByRole("button", { name: "Sign in" }), "Forgot your password? No problem, you can reset it yourself.", { hold: 2600 });
+
+    await d.card("Step 2", "Forgot your password?", "Get a code by text message and choose a new password. No need to call anyone.");
+    await d.click(d.page.getByRole("link", { name: "Forgot your password?" }), { after: 1400 });
+    await d.idle();
+    await d.caption("Type your <b>mobile number</b> and tap <b>Text me a code</b>.", 2600);
+    await d.type('input[name="phone"]', "98110 00005", { delay: 90 });
+    await d.click(d.page.getByRole("button", { name: "Text me a code" }), { after: 1600 });
+    const code = await prep.resetCode(VENDOR_E164);
+    await d.caption("A text message arrives with a <b>6-digit code</b>. It works for 10 minutes.", 3000);
+    await d.type('input[name="code"]', code || "000000", { delay: 160 });
+    await d.caption("Choose a new password (at least 8 characters), twice.", 2400);
+    await d.type('input[name="next"]', NEW_PASSWORD, { delay: 60 });
+    await d.type('input[name="confirm"]', NEW_PASSWORD, { delay: 60 });
+    await d.click(d.page.getByRole("button", { name: "Save new password" }), { after: 2200 });
+    await d.caption("Done! For safety, you're signed out on your other phones.", 3000);
+    await d.click(d.page.getByRole("link", { name: /Sign in with your new password/ }), { after: 1400 });
+    await d.idle();
+    await d.type('input[name="login"]', "98110 00005", { delay: 70 });
+    await d.type('input[name="password"]', NEW_PASSWORD, { delay: 60 });
     await d.click('button[type="submit"]', { after: 300 });
     await d.page.waitForURL(/\/vendor/, { timeout: 20000 });
     await d.idle();
     await d.wait(1200);
 
-    await d.card("Step 2", "What needs you now", "The top of your home screen always shows what to do next.");
-    await d.caption("Here: <b>1 thing needs you</b>. We'd like a quote for a new job.");
-    await d.point(d.page.getByText(/needs you/i).first(), { hold: 1500 });
-    await d.unhl();
-    await d.caption("Below it are <b>all your upcoming jobs</b>, with the place, date and time.");
-    await d.point(d.page.getByText(/Upcoming jobs/).first(), { hold: 1200 });
-    await d.unhl();
-    await d.caption("The <b>tab bar</b> at the bottom: Jobs, Messages, Alerts and your Profile.");
-    await d.point(tabs(d), { hold: 2200 });
-    await d.unhl();
+    await d.card("Step 3", "What needs you now", "The top of your home screen always shows what to do next.");
+    await d.focus(d.page.getByText(/needs you/i).first(), "Here: <b>1 thing needs you</b>. We'd like a quote for a new job.", { hold: 3300 });
+    await d.focus(d.page.getByText(/Upcoming jobs/).first(), "Below it are <b>all your upcoming jobs</b>, with the place, date and time.", { hold: 3000 });
+    await d.focus(tabs(d), "The <b>tab bar</b> at the bottom: Jobs, Messages, Alerts and your Profile.", { hold: 4000 });
 
-    await d.card("Step 3", "Send a quote", "Add each item and its rate. GST is worked out for you.");
+    await d.card("Step 4", "Send a quote", "Add each item and its rate. GST is worked out for you.");
     await d.click(d.page.getByRole("link", { name: /Send your quote/ }), { after: 1500 });
     await d.idle();
     await d.caption("The job shows <b>when and where</b> it is, and who your manager is.");
@@ -68,23 +81,20 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     await d.click(d.page.getByRole("button", { name: "+ Add a line" }));
     await d.type('input[name="d-1"]', "Generator, 25 kVA", { delay: 45 });
     await d.type('input[name="r-1"]', "6000");
-    await d.caption("The <b>total with GST</b> updates as you type.");
-    await d.point('dd[aria-live="polite"]', { hold: 1800 });
-    await d.unhl();
+    await d.focus('dd[aria-live="polite"]', "The <b>total with GST</b> updates as you type.", { hold: 3600 });
     await d.click(d.page.getByRole("button", { name: "Send quote" }), { after: 2500 });
     await d.caption("Sent! The team sees it straight away and a host approves it.", 3800);
     await d.scrollTop();
     await d.wait(1200);
   });
 
+  await prep.restorePassword(VENDOR_E164);
   await prep.approveAndOrder();
 
   // Scene 2: accept the work order, proof, work done
   await demo.segment({ device: "phone", login: VENDOR, options: phoneOptions }, async (d) => {
-    await d.start("/vendor", { card: ["Step 4", "Accept the work order", "Once your quote is approved, you get a numbered work order to accept."] });
-    await d.caption("Your quote was approved. The home screen now asks you to <b>accept the work order</b>.");
-    await d.point(d.page.getByText(/needs you/i).first(), { hold: 1200 });
-    await d.unhl();
+    await d.start("/vendor", { card: ["Step 5", "Accept the work order", "Once your quote is approved, you get a numbered work order to accept."] });
+    await d.focus(d.page.getByText(/needs you/i).first(), "Your quote was approved. The home screen now asks you to <b>accept the work order</b>.", { hold: 3000 });
     await d.click(d.page.locator("a", { hasText: prep.SCOPE }).first(), { after: 1500 });
     await d.idle();
     await d.caption("Check the work order: the amount, the payment terms and the dates.");
@@ -93,7 +103,7 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     await d.caption("Happy with it? Tap <b>Accept</b>. You're booked!", 2600);
     await d.click(accept, { after: 2500 });
 
-    await d.card("Step 5", "On the day: proof and done", "Tell us when you start, send photos of the setup, and mark the work done.");
+    await d.card("Step 6", "On the day: proof and done", "Tell us when you start, send photos of the setup, and mark the work done.");
     await d.caption("When your team starts at the venue, tap <b>We've started</b>.");
     await d.click(d.page.getByRole("button", { name: "We've started" }), { after: 2500 });
     await d.caption("Now send <b>proof of work</b>: tap <b>Take photo</b> and snap the setup.");
@@ -115,12 +125,10 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
 
   // Scene 3: invoice, payments, messages, alerts, profile
   await demo.segment({ device: "phone", login: VENDOR, options: phoneOptions }, async (d) => {
-    await d.start("/vendor", { card: ["Step 6", "Invoices and payments", "Send your invoice from the job, and see what has been paid."] });
+    await d.start("/vendor", { card: ["Step 7", "Invoices and payments", "Send your invoice from the job, and see what has been paid."] });
     await d.click(d.page.locator("a", { hasText: prep.SCOPE }).first(), { after: 1500 });
     await d.idle();
-    await d.caption("The team has <b>signed off</b> your work. Thank you!");
-    await d.point(d.page.getByText(/Signed off/).first(), { hold: 1200 });
-    await d.unhl();
+    await d.focus(d.page.getByText(/Signed off/).first(), "The team has <b>signed off</b> your work. Thank you!", { hold: 3000 });
     const invoices = d.page.locator("section", { has: d.page.getByRole("heading", { name: /^Invoices/ }) });
     await d.point(invoices, { hold: 600, hl: false });
     await d.caption("To get paid, send your <b>invoice</b> here: its number and the amount before GST.");
@@ -134,11 +142,9 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     await d.caption("The accountant checks it against the work order. You'll see its status here.", 3800);
 
     await openTab(d, "Jobs");
-    await d.caption("Back on <b>Jobs</b>, <b>Payments</b> shows what has been paid to you so far.");
-    await d.point(d.page.getByText(/Paid to you so far/).first(), { hold: 2000 });
-    await d.unhl();
+    await d.focus(d.page.getByText(/Paid to you so far/).first(), "Back on <b>Jobs</b>, <b>Payments</b> shows what has been paid to you so far.", { hold: 3800 });
 
-    await d.card("Step 7", "Messages", "Talk to your manager about a job. No more lost WhatsApp threads.");
+    await d.card("Step 8", "Messages", "Talk to your manager about a job. No more lost WhatsApp threads.");
     await openTab(d, "Messages");
     await d.caption("Each job has its own conversation with the team.");
     await d.click(d.page.locator("main a").filter({ hasText: /Roshni Lights/ }).first(), { after: 1500 });
@@ -150,13 +156,13 @@ const phoneOptions = { permissions: ["geolocation"], geolocation: NAHARGARH };
     if (!(await d.click(send, { after: 1500 }))) await box.press("Enter");
     await d.wait(1500);
 
-    await d.card("Step 8", "Alerts", "New jobs, approvals and payments come to you as alerts.");
+    await d.card("Step 9", "Alerts", "New jobs, approvals and payments come to you as alerts.");
     await openTab(d, "Alerts");
     await d.caption("Every alert says what happened. Tap one to open that job.");
     await d.scroll(200);
     await d.wait(800);
 
-    await d.card("Step 9", "Your profile and bank details", "Keep your contact, GST and bank details up to date.");
+    await d.card("Step 10", "Your profile and bank details", "Keep your contact, GST and bank details up to date.");
     await openTab(d, "Profile");
     await d.caption("Your company, contact person, address, <b>GSTIN</b> and PAN.");
     await d.scroll(320);
