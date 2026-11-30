@@ -14,151 +14,151 @@
   {
     "title": "Home",
     "kicker": "Chapter 2",
-    "start": 20,
-    "stamp": "0:19"
+    "start": 25.8,
+    "stamp": "0:25"
   },
   {
     "title": "The sidebar and ⌘K search",
     "kicker": "Chapter 3",
-    "start": 43.7,
-    "stamp": "0:43"
+    "start": 54.2,
+    "stamp": "0:54"
   },
   {
-    "title": "Bookings",
+    "title": "Events",
     "kicker": "Chapter 4",
-    "start": 62.8,
-    "stamp": "1:02"
+    "start": 74.5,
+    "stamp": "1:14"
   },
   {
-    "title": "Inside a booking: functions and planning",
+    "title": "Inside an event: functions and planning",
     "kicker": "Chapter 5",
-    "start": 104.6,
-    "stamp": "1:44"
+    "start": 118.5,
+    "stamp": "1:58"
   },
   {
-    "title": "Vendors on a booking",
+    "title": "Vendors on an event",
     "kicker": "Chapter 6",
-    "start": 145.1,
-    "stamp": "2:25"
+    "start": 162.8,
+    "stamp": "2:42"
   },
   {
     "title": "Crew and equipment",
     "kicker": "Chapter 7",
-    "start": 169.6,
-    "stamp": "2:49"
+    "start": 188.5,
+    "stamp": "3:08"
   },
   {
-    "title": "Budget and money on a booking",
+    "title": "Budget and money on an event",
     "kicker": "Chapter 8",
-    "start": 194.7,
-    "stamp": "3:14"
+    "start": 215.9,
+    "stamp": "3:35"
   },
   {
     "title": "Documents",
     "kicker": "Chapter 9",
-    "start": 221.8,
-    "stamp": "3:41"
+    "start": 244.2,
+    "stamp": "4:04"
   },
   {
-    "title": "Settling a booking",
+    "title": "Settling an event",
     "kicker": "Chapter 10",
-    "start": 243.3,
-    "stamp": "4:03"
+    "start": 266.6,
+    "stamp": "4:26"
   },
   {
     "title": "Calendar",
     "kicker": "Chapter 11",
-    "start": 273.1,
-    "stamp": "4:33"
+    "start": 297.1,
+    "stamp": "4:57"
   },
   {
     "title": "Approvals",
     "kicker": "Chapter 12",
-    "start": 280.1,
-    "stamp": "4:40"
+    "start": 305.1,
+    "stamp": "5:05"
   },
   {
     "title": "Money and the monthly P&L",
     "kicker": "Chapter 13",
-    "start": 298.1,
-    "stamp": "4:58"
+    "start": 324.4,
+    "stamp": "5:24"
   },
   {
     "title": "Vendor invoices and client invoices",
     "kicker": "Chapter 14",
-    "start": 318.3,
-    "stamp": "5:18"
+    "start": 346.6,
+    "stamp": "5:46"
   },
   {
     "title": "Expenses",
     "kicker": "Chapter 15",
-    "start": 358.5,
-    "stamp": "5:58"
+    "start": 387.8,
+    "stamp": "6:27"
   },
   {
     "title": "Cash advances",
     "kicker": "Chapter 16",
-    "start": 380.6,
-    "stamp": "6:20"
+    "start": 410.8,
+    "stamp": "6:50"
   },
   {
     "title": "The equipment register",
     "kicker": "Chapter 17",
-    "start": 407.7,
-    "stamp": "6:47"
+    "start": 440.2,
+    "stamp": "7:20"
   },
   {
     "title": "Vendors and crew directories",
     "kicker": "Chapter 18",
-    "start": 423.6,
-    "stamp": "7:03"
+    "start": 457.9,
+    "stamp": "7:37"
   },
   {
     "title": "Proof photos",
     "kicker": "Chapter 19",
-    "start": 450.8,
-    "stamp": "7:30"
+    "start": 485.7,
+    "stamp": "8:05"
   },
   {
     "title": "Event day: night mode",
     "kicker": "Chapter 20",
-    "start": 470.8,
-    "stamp": "7:50"
+    "start": 505.9,
+    "stamp": "8:25"
   },
   {
     "title": "Messages and notifications",
     "kicker": "Chapter 21",
-    "start": 486.4,
-    "stamp": "8:06"
+    "start": 522.4,
+    "stamp": "8:42"
   },
   {
     "title": "Team, roles and settings",
     "kicker": "Chapter 22",
-    "start": 515.1,
-    "stamp": "8:35"
+    "start": 552.3,
+    "stamp": "9:12"
   },
   {
     "title": "On an iPad",
     "kicker": "Chapter 23",
-    "start": 544.9,
-    "stamp": "9:04"
+    "start": 582.6,
+    "stamp": "9:42"
   },
   {
     "title": "On a phone",
     "kicker": "Chapter 24",
-    "start": 558.3,
-    "stamp": "9:18"
+    "start": 596.1,
+    "stamp": "9:56"
   },
   {
     "title": "What the others see",
     "kicker": "Chapter 25",
-    "start": 570.3,
-    "stamp": "9:30"
+    "start": 608.3,
+    "stamp": "10:08"
   },
   {
     "title": "Thank you",
     "kicker": "",
-    "start": 605,
-    "stamp": "10:05"
+    "start": 643.7,
+    "stamp": "10:43"
   }
 ]
